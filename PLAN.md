@@ -17,6 +17,37 @@ Abhaken mit `[x]`. Wir arbeiten die Phasen der Reihe nach ab.
 
 ---
 
+## Vorab: App verbessern und Lernfunktionen
+
+Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, denn Apple prüft genau, was eine App ohne Kauf kann.
+
+**Aufräumen und Fehler**
+- [x] CSS-Schichten zusammengeführt, Schrift liegt lokal in `www/fonts/` (kein Google-Fonts-Abruf mehr)
+- [x] Fehler behoben: KI-Knöpfe sperren, Text kürzen, feste Fachfarben, „Ganzes Fach“ bleibt, Speicherfehler-Hinweis, Notiz von der Startseite öffnen
+- [x] Rückgängig für gelöschte Themen und Fächer
+
+**Lernen ohne KI**
+- [x] **Karteikarten speichern** pro Thema, selbst schreiben und bearbeiten
+- [x] **Wiederholen mit Abständen:** „Wusste ich“ schiebt die Karte nach 1, 3, 7, 14, 30, 60 Tagen wieder nach vorn, „Nochmal“ holt sie morgen zurück. Startseite zeigt, wie viele Karten heute fällig sind.
+- [x] **Lernplan bis zur Klassenarbeit:** Beim Termin Fach und Themen wählen, die App verteilt die Themen auf die Tage davor.
+- [x] **Fortschritt pro Thema:** Quiz-Ergebnisse und sichere Karten als Ampel. Falsch beantwortete Fragen gezielt üben.
+- [x] **Lerntimer** (25 Minuten lernen, 5 Minuten Pause) und **Lernserie** („5 Tage in Folge“). Keine Ranglisten, kein Vergleich mit anderen.
+- [ ] **Erinnerungen** als lokale Benachrichtigung (`@capacitor/local-notifications`): am Vortag eines Termins um 17 Uhr, täglich um 16 Uhr für Karteikarten und am Ende des Lerntimers. *Eingebaut, aber nur auf echten Geräten testbar. Abhaken, wenn es auf iPhone und Android klappt.*
+
+**Mit KI (Mehrwert fürs Abo)**
+- [x] „Erklär's mir anders“: einfacher, mit Beispiel oder als Eselsbrücke
+- [x] Im Quiz bei falscher Antwort: „Warum ist das falsch?“
+- [x] Abfragen mit offenen Fragen: Antwort selbst eintippen, die KI bewertet sie
+- [x] KI-Karteikarten und falsche Quizfragen in die eigenen Karteikarten übernehmen
+
+**Kleinere Verbesserungen**
+- [x] Themen und Fächer umsortieren (mit ◀ ▶, Ziehen wäre eine spätere Verbesserung)
+- [x] Suche über Notizen, Themen, Karteikarten und Termine
+- [x] Design-Schalter: automatisch, hell oder dunkel
+- [x] Notizen einem Fach zuordnen und danach filtern
+
+---
+
 ## Phase 0: Rechtliches klären (vor allem anderen)
 
 - [ ] **Volljährigkeit:** Entwicklerkonten und Verträge für bezahlte Apps (Apple „Paid Apps Agreement“, Google-Händlerkonto) müssen von einer volljährigen Person gehalten werden. Bist du unter 18, läuft das über deine Eltern.
