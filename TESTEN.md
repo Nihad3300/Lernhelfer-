@@ -1,0 +1,47 @@
+# Lernhelfer auf dem eigenen Handy testen
+
+Die App-Oberfläche steht in `www/index.html`. Capacitor packt sie in eine Android-App (`android/`) und eine iPhone-App (`ios/`).
+
+> **Hinweis:** In dieser Testversion funktionieren Fächer, Notizen und Kalender. Die KI-Funktionen gehen erst, wenn der eigene Server fertig ist (Phase 2 in `PLAN.md`).
+
+## Android: APK herunterladen und installieren
+
+Bei jeder Änderung an der App baut GitHub automatisch eine neue Testversion.
+
+1. Auf GitHub das Repository öffnen und oben auf **Actions** tippen.
+2. Den neuesten Lauf von **„Android-Test-App bauen“** mit grünem Haken öffnen.
+3. Unten bei **Artifacts** auf **Lernhelfer-Android-Test** tippen. Es wird eine ZIP-Datei heruntergeladen.
+4. Die ZIP-Datei entpacken. Darin liegt `app-debug.apk`.
+5. Die Datei auf dem Android-Handy öffnen. Beim ersten Mal fragt Android, ob der Browser oder Dateimanager Apps installieren darf: **Zulassen**.
+6. **Installieren** tippen, fertig.
+
+Einen neuen Lauf kannst du jederzeit selbst starten: Actions → „Android-Test-App bauen“ → **Run workflow**.
+
+## iPhone: App über den Mac installieren
+
+Einmalig auf dem Mac:
+
+1. **Xcode** aus dem Mac App Store installieren und einmal öffnen.
+2. **Node.js 22** (oder neuer) von nodejs.org installieren.
+3. Im Terminal das Repository holen:
+   ```bash
+   git clone https://github.com/Nihad3300/Lernhelfer-.git
+   cd Lernhelfer-
+   git checkout claude/lern-app-aufbau-d2wuqo
+   npm install
+   ```
+
+Jedes Mal, wenn du testen willst:
+
+1. ```bash
+   git pull
+   npx cap sync ios
+   npx cap open ios
+   ```
+   Damit öffnet sich das Projekt in Xcode.
+2. In Xcode links auf **App** klicken, dann **Signing & Capabilities** → bei **Team** dein Apple-Entwicklerkonto auswählen.
+3. iPhone per Kabel anschließen und oben in Xcode als Ziel auswählen.
+4. Auf ▶︎ (Run) klicken.
+5. Beim ersten Mal auf dem iPhone den **Entwicklermodus** einschalten (Einstellungen → Datenschutz & Sicherheit → Entwicklermodus) und das Handy neu starten.
+
+Später verteilen wir die iPhone-Version über **TestFlight**. Dann können auch Freunde testen, ohne dass ihr Handy am Mac hängt.

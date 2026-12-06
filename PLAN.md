@@ -29,7 +29,8 @@ Abhaken mit `[x]`. Wir arbeiten die Phasen der Reihe nach ab.
 
 ## Phase 1: Code vorbereiten
 
-- [ ] Projektstruktur anlegen: `app/www/index.html` (bisher `lernhelfer.html`) und `server/`.
+- [x] Projektstruktur anlegen: `www/index.html` (bisher `lernhelfer.html`), Capacitor mit `android/` und `ios/` (`server/` folgt in Phase 2)
+- [x] Testversion zum Herunterladen: Android-APK über GitHub Actions, iPhone über Xcode (siehe `TESTEN.md`)
 - [ ] Alle KI-Aufrufe (`ask()`, `gen()`, `chatSend()`) über **eine** Funktion `callAI(art, daten)` leiten. Diese ruft per `fetch` den eigenen Server auf statt `window.claude`.
 - [ ] **Keine fertigen Prompts aus der App schicken.** Die App sendet nur die Art der Anfrage (Zusammenfassung, Quiz, Karteikarten, Test, Frage, Chat) und das Material. Den Prompt baut der Server. So kann niemand den Server als kostenlosen KI-Zugang missbrauchen.
 - [ ] Überflüssigen Code entfernen (z. B. die nie ausgeführte Zeile `void (() => ask(…))`).
