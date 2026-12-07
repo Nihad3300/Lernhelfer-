@@ -2,7 +2,7 @@
 
 Die App-Oberfläche steht in `www/index.html`. Capacitor packt sie in eine Android-App (`android/`) und eine iPhone-App (`ios/`).
 
-> **Hinweis:** In dieser Testversion funktionieren Fächer, Notizen und Kalender. Die KI-Funktionen gehen erst, wenn der eigene Server fertig ist (Phase 2 in `PLAN.md`).
+> **Hinweis:** In dieser Testversion funktionieren Fächer, Notizen und Kalender. Die KI-Funktionen gehen erst, wenn sie über die Claude API eingebaut sind (Phase 1 in `PLAN.md`).
 
 ## Android: APK herunterladen und installieren
 

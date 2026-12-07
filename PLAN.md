@@ -1,25 +1,19 @@
-# Plan: Lernhelfer in den App Store und zu Google Play
+# Plan: Lernhelfer
 
-**Ausgangslage:** eine HTML-Datei (`lernhelfer.html`), deren KI über `window.claude` läuft. Das gibt es nur auf claude.ai, in einer Store-App fehlt es.
+**Entscheidung (7. Dezember 2026):** Die App wird **erst einmal nicht veröffentlicht**. Nur ich nutze sie, als Android-APK und auf dem iPhone über Xcode. Wie es danach weitergeht, entscheide ich später.
 
-**Entscheidungen bisher:**
-- Mac, Apple-Entwicklerkonto und Google-Play-Konto sind vorhanden.
-- Zielgruppe: Schüler, **auch unter 16**.
-- KI-Kosten: **Abo per In-App-Kauf**.
-- Daten: **bleiben nur auf dem Gerät**, ohne Konto. Der Server bekommt nur den Text für die jeweilige KI-Anfrage.
+**Technik:**
+- **Capacitor** macht aus der Web-App (`www/`) eine Android- und eine iPhone-App.
+- **KI direkt über die Claude API:** Ich trage meinen eigenen API-Schlüssel in den Einstellungen der App ein. Er bleibt nur auf meinem Handy und kommt **nie ins Repository**. Ein eigener Server ist dafür nicht nötig.
+- **Daten** bleiben auf dem Gerät, ohne Konto. An die KI geht nur der Text der jeweiligen Anfrage.
 
-**Gewählte Technik (Empfehlung):**
-- **Capacitor** macht aus der Web-App eine iOS- und eine Android-App. Der vorhandene Code bleibt fast komplett erhalten.
-- Ein **kleiner eigener Server** (Node.js mit Hono, gehostet in der EU) hält den Claude-API-Schlüssel geheim und spricht mit der KI.
-- **RevenueCat** übernimmt die Abos bei Apple und Google. Der Server fragt dort nach, ob jemand ein aktives Abo hat.
+**Kosten:** Nur die KI-Anfragen, mit dem günstigen Modell Claude Haiku 5.5 meist unter 1 € im Monat. In der Anthropic Console stelle ich ein Ausgabenlimit ein (z. B. 5 €), mehr kann es dann nicht kosten. Server, Domain und Gebühren fallen weg.
 
-Abhaken mit `[x]`. Wir arbeiten die Phasen der Reihe nach ab.
+Abhaken mit `[x]`.
 
 ---
 
-## Vorab: App verbessern und Lernfunktionen
-
-Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, denn Apple prüft genau, was eine App ohne Kauf kann.
+## Erledigt: App verbessern und Lernfunktionen
 
 **Aufräumen und Fehler**
 - [x] CSS-Schichten zusammengeführt, Schrift liegt lokal in `www/fonts/` (kein Google-Fonts-Abruf mehr)
@@ -32,9 +26,9 @@ Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, den
 - [x] **Lernplan bis zur Klassenarbeit:** Beim Termin Fach und Themen wählen, die App verteilt die Themen auf die Tage davor.
 - [x] **Fortschritt pro Thema:** Quiz-Ergebnisse und sichere Karten als Ampel. Falsch beantwortete Fragen gezielt üben.
 - [x] **Lerntimer** (25 Minuten lernen, 5 Minuten Pause) und **Lernserie** („5 Tage in Folge“). Keine Ranglisten, kein Vergleich mit anderen.
-- [ ] **Erinnerungen** als lokale Benachrichtigung (`@capacitor/local-notifications`): am Vortag eines Termins um 17 Uhr, täglich um 16 Uhr für Karteikarten und am Ende des Lerntimers. *Eingebaut, aber nur auf echten Geräten testbar. Abhaken, wenn es auf iPhone und Android klappt.*
+- [x] **Erinnerungen** als lokale Benachrichtigung (`@capacitor/local-notifications`): am Vortag eines Termins um 17 Uhr, täglich um 16 Uhr für Karteikarten und am Ende des Lerntimers. *Eingebaut, Test auf dem Handy steht noch aus (siehe Phase 1).*
 
-**Mit KI (Mehrwert fürs Abo)**
+**Mit KI**
 - [x] „Erklär's mir anders“: einfacher, mit Beispiel oder als Eselsbrücke
 - [x] Im Quiz bei falscher Antwort: „Warum ist das falsch?“
 - [x] Abfragen mit offenen Fragen: Antwort selbst eintippen, die KI bewertet sie
@@ -48,7 +42,36 @@ Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, den
 
 ---
 
-## Phase 0: Rechtliches klären (vor allem anderen)
+## Phase 1: Die App für mich fertig machen
+
+- [x] Projektstruktur mit Capacitor (`www/`, `android/`, `ios/`)
+- [x] Testversion zum Herunterladen: Android-APK über GitHub Actions, iPhone über Xcode (siehe `TESTEN.md`)
+- [x] Überflüssigen Code entfernt
+- [x] **JavaScript in mehrere Dateien aufteilen**, damit `index.html` übersichtlich bleibt
+- [ ] **Speicherung absichern:** iOS kann den `localStorage` einer App löschen, wenn der Speicher knapp wird. Daten deshalb mit `@capacitor/preferences` bzw. `@capacitor/filesystem` speichern.
+- [ ] **Export und Import** aller Daten als Datei, z. B. für ein neues Handy
+- [ ] **KI einbauen:** Alle KI-Aufrufe laufen über eine Funktion `callAI()`, die direkt die Claude API anspricht (statt `window.claude`). In den Einstellungen gibt es ein Feld für den API-Schlüssel. Dazu ein kurzer Hinweis, dass KI-Antworten Fehler enthalten können.
+  - ⚠️ *Kostet Geld (pro Anfrage).* Vorher: API-Konto in der Anthropic Console anlegen (muss eine volljährige Person haben), Ausgabenlimit einstellen, Schlüssel erzeugen.
+- [ ] Kamera: `@capacitor/camera` statt des Browser-Dateiwählers, mit deutschen Begründungstexten für die Berechtigung
+- [ ] App-Icon und Startbildschirm mit `@capacitor/assets`
+- [ ] Safe Areas (Notch und Home-Leiste) für die Tab-Leiste und den Chat-Knopf prüfen
+- [ ] Ohne Internet: Fächer, Karten, Notizen und Kalender funktionieren, die KI zeigt einen verständlichen Hinweis
+- [ ] Auf meinen Geräten testen, auch die **Erinnerungen**
+- [ ] **Repository auf privat stellen** (GitHub → Settings → General → Change repository visibility), damit nur ich Code und APK sehe
+
+## Phase 2: Benutzen und beobachten
+
+- [ ] Ein paar Wochen im Alltag benutzen und Wünsche oder Fehler hier notieren
+- [ ] KI-Kosten in der Anthropic Console ansehen, Modell oder Limit anpassen
+- [ ] Entscheiden: bleibt die App privat, gebe ich sie an Freunde weiter oder will ich sie veröffentlichen?
+
+---
+
+## Später, falls ich veröffentlichen will
+
+Diese Schritte sind nur nötig, wenn die App in den App Store oder zu Google Play soll. Dann ändert sich vor allem: Der API-Schlüssel darf **nicht** mehr in der App stehen, es braucht einen eigenen Server, ein Abo für die KI-Kosten und die rechtlichen Pflichten eines Anbieters. Frühere Entscheidungen dafür: Zielgruppe Schüler auch unter 16, KI-Kosten über ein Abo per In-App-Kauf, **RevenueCat** für die Abos, Server mit Node.js und Hono in der EU.
+
+### A. Rechtliches klären
 
 - [ ] **Volljährigkeit:** Entwicklerkonten und Verträge für bezahlte Apps (Apple „Paid Apps Agreement“, Google-Händlerkonto) müssen von einer volljährigen Person gehalten werden. Bist du unter 18, läuft das über deine Eltern.
 - [ ] **Gewerbe und Steuern:** Wer Abos verkauft, braucht in Deutschland meist eine Gewerbeanmeldung. Die Umsatzsteuer führen Apple und Google ab, die Einnahmen musst du trotzdem versteuern. Wenn nötig, kurz beim Finanzamt oder bei einer Steuerberatung nachfragen.
@@ -58,33 +81,32 @@ Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, den
 - [ ] **Entscheidung Mindestalter:** Unter 13 löst zusätzlich Googles *Families Policy* aus. Bei Apple wäre dann die *Kids-Kategorie* sinnvoll, mit Elternsperre vor Käufen und Links und ohne Analyse-Tools von Drittanbietern. *Empfehlung: Mindestalter 13, wenn das zu deiner Zielgruppe passt.*
 - [ ] Datenschutzerklärung und Impressum schreiben und auf einer eigenen Webseite veröffentlichen. Beide Stores verlangen eine öffentliche Link-Adresse dafür.
 
-## Phase 1: Code vorbereiten
+### B. Code für die Veröffentlichung
 
-- [x] Projektstruktur anlegen: `www/index.html` (bisher `lernhelfer.html`), Capacitor mit `android/` und `ios/` (`server/` folgt in Phase 2)
-- [x] Testversion zum Herunterladen: Android-APK über GitHub Actions, iPhone über Xcode (siehe `TESTEN.md`)
-- [ ] Alle KI-Aufrufe (`ask()`, `gen()`, `chatSend()`) über **eine** Funktion `callAI(art, daten)` leiten. Diese ruft per `fetch` den eigenen Server auf statt `window.claude`.
+- [ ] `callAI()` (aus Phase 1) auf den eigenen Server umstellen statt direkt auf die Claude API. Der API-Schlüssel darf dann nicht mehr in der App stehen.
 - [ ] **Keine fertigen Prompts aus der App schicken.** Die App sendet nur die Art der Anfrage (Zusammenfassung, Quiz, Karteikarten, Test, Frage, Chat) und das Material. Den Prompt baut der Server. So kann niemand den Server als kostenlosen KI-Zugang missbrauchen.
-- [ ] Überflüssigen Code entfernen (z. B. die nie ausgeführte Zeile `void (() => ask(…))`).
-- [ ] Speicherung absichern: iOS kann den `localStorage` einer App-WebView löschen, wenn der Speicher knapp wird. Daten deshalb mit `@capacitor/preferences` bzw. `@capacitor/filesystem` speichern.
-- [ ] Export und Import der Daten als Datei, damit beim Gerätewechsel nichts verloren geht. Es gibt ja kein Konto.
-- [ ] Hinweis in der App, dass die Antworten von einer KI kommen und Fehler enthalten können.
 - [ ] **„Antwort melden“-Knopf** bei jeder KI-Antwort. Google verlangt so etwas für Apps mit KI-generierten Inhalten.
 
-## Phase 2: Eigener KI-Server
+### C. Eigener KI-Server
 
 - [ ] Server mit Node.js und Hono, ein Endpunkt `POST /ai`.
 - [ ] Claude-API-Schlüssel nur als geheime Umgebungsvariable auf dem Server, niemals in der App.
 - [ ] Prompts aus der App auf den Server verschieben, inklusive Sicherheitsregeln für junge Nutzer (nur Lernthemen, altersgerecht, nichts erfinden).
 - [ ] Modell wählen: ein günstiges, schnelles Claude-Modell für Karteikarten und Quiz, für den Abschlusstest eventuell ein stärkeres. Kosten pro Anfrage messen.
 - [ ] Eingaben begrenzen: Textlänge (die App kürzt schon auf 30 000 Zeichen), Bildgröße und Anzahl der Bilder.
-- [ ] **Abo-Prüfung:** Bei jeder Anfrage über RevenueCat prüfen, ob die anonyme Nutzer-ID ein aktives Abo hat (siehe Phase 3).
+- [ ] **Abo-Prüfung:** Bei jeder Anfrage über RevenueCat prüfen, ob die anonyme Nutzer-ID ein aktives Abo hat (siehe E).
 - [ ] **Limits pro Nutzer und Tag**, auch mit Abo, damit die Kosten planbar bleiben.
 - [ ] Missbrauchsschutz: Apple *App Attest* und Google *Play Integrity* prüfen, ob die Anfrage wirklich aus deiner App kommt.
 - [ ] Datensparsamkeit: Arbeitsblatt-Inhalte nicht speichern und nicht loggen.
 - [ ] Hosting in der EU, z. B. ein kleiner Server in Deutschland. HTTPS mit eigener Domain.
 - [ ] Ausgabenlimit und Warn-E-Mail in der Anthropic Console einstellen.
 
-## Phase 3: Abo einrichten
+### D. Native Apps fertig machen
+
+- [x] Capacitor eingerichtet, App-ID `de.lernhelfer.app` (lässt sich später nicht mehr ändern)
+- Kamera, Icon, Safe Areas, Offline-Hinweis und Gerätetests stehen jetzt in Phase 1.
+
+### E. Abo einrichten
 
 - [ ] In App Store Connect und in der Play Console: Abo-Produkte anlegen (z. B. monatlich und jährlich), dazu Preise und eventuell eine Gratis-Testphase.
 - [ ] Bankdaten und Steuerformulare in beiden Konsolen hinterlegen. Ohne sie lassen sich Abos nicht freischalten.
@@ -93,23 +115,13 @@ Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, den
 - [ ] Entscheiden, was ohne Abo geht: Notizen, Kalender und Fächer kostenlos, die KI nur mit Abo (eventuell ein paar Gratis-Anfragen zum Ausprobieren).
 - [ ] Mit Sandbox-Testkonten (Apple) und Lizenztestern (Google) Käufe testen.
 
-## Phase 4: Native Apps mit Capacitor bauen
-
-- [ ] Capacitor installieren, App-ID festlegen (z. B. `de.deinname.lernhelfer`). Die ID lässt sich später nicht mehr ändern.
-- [ ] Plattformen hinzufügen: `npx cap add ios` und `npx cap add android`.
-- [ ] Kamera und Fotos: `@capacitor/camera` statt des Browser-Dateiwählers. Begründungstexte für die Berechtigungen auf Deutsch (z. B. `NSCameraUsageDescription` bei iOS).
-- [ ] App-Icon und Startbildschirm mit `@capacitor/assets` erzeugen.
-- [ ] Safe Areas (Notch und Home-Leiste) für die untere Tab-Leiste und den Chat-Knopf prüfen.
-- [ ] Ohne Internet: Notizen, Kalender und Fächer müssen funktionieren, die KI zeigt dann einen verständlichen Hinweis.
-- [ ] Auf echten Geräten testen (ein iPhone und ein Android-Handy).
-
-## Phase 5: Testphase
+### F. Testphase
 
 - [ ] **iOS:** Build über Xcode in App Store Connect hochladen und mit TestFlight testen.
 - [ ] **Android:** Neue private Entwicklerkonten bei Google müssen vor der Veröffentlichung einen **geschlossenen Test mit mindestens 12 Testern über 14 Tage** durchführen. Früh starten, Tester z. B. aus der Klasse suchen (bei Minderjährigen mit Einverständnis der Eltern).
 - [ ] Feedback einarbeiten und die KI-Kosten pro Nutzer beobachten.
 
-## Phase 6: Store-Einträge
+### G. Store-Einträge
 
 - [ ] Name, Untertitel, Beschreibung, Schlüsselwörter, Kategorie „Bildung“.
 - [ ] Screenshots für die geforderten Bildschirmgrößen (iPhone, eventuell iPad, Android-Handy).
@@ -118,7 +130,7 @@ Die App soll auch ohne KI-Abo einen echten Nutzen haben. Das hilft im Store, den
 - [ ] Vor dem ersten Senden an die KI um Zustimmung bitten und dabei klar sagen, dass Daten an einen externen KI-Anbieter gehen (Apple-Richtlinie 5.1.2).
 - [ ] Hinweise für die Prüfer schreiben: wie man das Abo testet und wo die KI-Funktionen sind.
 
-## Phase 7: Veröffentlichung und Betrieb
+### H. Veröffentlichung und Betrieb
 
 - [ ] Zur Prüfung einreichen. Bei Ablehnung die Begründung lesen, gemeinsam korrigieren und neu einreichen.
 - [ ] Nach dem Start: Serverfehler und KI-Kosten im Blick behalten, Limits und Preise anpassen.

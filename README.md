@@ -2,7 +2,8 @@
 
 Lern-App für die Schule: Fächer und Themen mit Arbeitsblättern, KI-Hilfen (Zusammenfassung, Karteikarten, Quiz, Abschlusstest), Notizen und Kalender.
 
-- `www/index.html`: die App selbst (HTML, CSS, JavaScript in einer Datei)
+- `www/index.html`: die App selbst (Aufbau und Aussehen)
+- `www/js/`: das JavaScript der App, aufgeteilt nach Bereichen (Fächer, KI, Lernen, Notizen, Kalender …)
 - `android/`, `ios/`: native Projekte, von Capacitor erzeugt
 - `TESTEN.md`: die App auf dem eigenen Handy testen
-- `PLAN.md`: der Weg in den App Store und zu Google Play
+- `PLAN.md`: was als Nächstes kommt (erst einmal nur für mich, Veröffentlichung später vielleicht)
