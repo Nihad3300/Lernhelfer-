@@ -8,18 +8,15 @@ let topicIdx = 0;
 let isOpen = true;
 let topicsOpen = true;
 
-try { const raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw); } catch (e) {}
-if (!state || !Array.isArray(state.subjects)) state = { subjects: [] };
-if (!Array.isArray(state.notes)) state.notes = [];
-if (!Array.isArray(state.events)) state.events = [];
-if (state.subjects[0]) cur = state.subjects[0].id;
-
 const $ = s => document.querySelector(s);
 const uid = () => Math.random().toString(36).slice(2, 9);
 const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 let saveWarned = false;
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); saveWarned = false; }
+  state.savedAt = Date.now();
+  const json = JSON.stringify(state);
+  storeNative(json); // zusätzlich sicher im Handy speichern (speicher.js)
+  try { localStorage.setItem(KEY, json); saveWarned = false; }
   catch (e) {
     // Nur einmal warnen, sonst kommt die Meldung bei jedem Tastendruck.
     if (!saveWarned) { saveWarned = true; toast("Speichern hat nicht geklappt. Vielleicht ist der Speicher des Geräts voll."); }
@@ -39,18 +36,32 @@ const subj = () => state.subjects.find(s => s.id === cur);
 
 // Jedes Fach merkt sich seine Farbe. Ältere Daten bekommen die Farbe, die sie bisher hatten.
 const COLORS = ["#ff7a59", "#3dbb8e", "#4c8dff", "#c26bff", "#ffb020", "#ef5b9c"];
-state.subjects.forEach((s, i) => { if (!s.color) s.color = COLORS[i % COLORS.length]; });
 function tabColor(s) { return s.color || COLORS[0]; }
 
-// Neue Felder für ältere Daten anlegen
-state.subjects.forEach(s => {
-  if (!Array.isArray(s.results)) s.results = [];   // Quiz-, Test- und Abfrage-Ergebnisse
-  if (!Array.isArray(s.wrong)) s.wrong = [];       // falsch beantwortete Quizfragen zum Üben
-  s.topics.forEach(t => { if (!Array.isArray(t.cards)) t.cards = []; });
-});
-if (!Array.isArray(state.days)) state.days = [];   // Tage, an denen gelernt wurde (für die Lernserie)
-if (!state.focus || typeof state.focus !== "object") state.focus = {}; // Lernminuten pro Tag
-state.settings = Object.assign({ theme: "auto", remind: false }, state.settings);
+// Übernimmt geladene Daten als aktuellen Stand und ergänzt fehlende Felder (auch für ältere Daten).
+function useData(d) {
+  state = d && typeof d === "object" && Array.isArray(d.subjects) ? d : { subjects: [] };
+  state.subjects = state.subjects.filter(s => s && typeof s === "object");
+  state.subjects.forEach((s, i) => {
+    if (!s.id) s.id = uid();
+    if (!s.color) s.color = COLORS[i % COLORS.length];
+    s.topics = Array.isArray(s.topics) ? s.topics.filter(t => t && typeof t === "object") : [];
+    if (!Array.isArray(s.results)) s.results = [];   // Quiz-, Test- und Abfrage-Ergebnisse
+    if (!Array.isArray(s.wrong)) s.wrong = [];       // falsch beantwortete Quizfragen zum Üben
+    s.topics.forEach(t => { if (!Array.isArray(t.cards)) t.cards = []; });
+  });
+  if (!Array.isArray(state.notes)) state.notes = [];
+  if (!Array.isArray(state.events)) state.events = [];
+  if (!Array.isArray(state.days)) state.days = [];   // Tage, an denen gelernt wurde (für die Lernserie)
+  if (!state.focus || typeof state.focus !== "object") state.focus = {}; // Lernminuten pro Tag
+  state.settings = Object.assign({ theme: "auto", remind: false }, state.settings);
+  cur = state.subjects[0] ? state.subjects[0].id : null;
+  topicIdx = 0;
+}
+let loaded = null;
+try { const raw = localStorage.getItem(KEY); if (raw) loaded = JSON.parse(raw); } catch (e) {}
+useData(loaded);
+
 function nextColor() {
   const used = state.subjects.map(s => s.color);
   return COLORS.find(c => !used.includes(c)) || COLORS[state.subjects.length % COLORS.length];

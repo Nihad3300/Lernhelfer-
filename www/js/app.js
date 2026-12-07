@@ -4,3 +4,4 @@ applyTheme();
 render();
 go("home");
 scheduleReminders();
+restoreNative(); // auf dem Handy: gesicherten Stand prüfen (speicher.js)

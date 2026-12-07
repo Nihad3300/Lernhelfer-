@@ -48,8 +48,8 @@ Abhaken mit `[x]`.
 - [x] Testversion zum Herunterladen: Android-APK über GitHub Actions, iPhone über Xcode (siehe `TESTEN.md`)
 - [x] Überflüssigen Code entfernt
 - [x] **JavaScript in mehrere Dateien aufteilen**, damit `index.html` übersichtlich bleibt
-- [ ] **Speicherung absichern:** iOS kann den `localStorage` einer App löschen, wenn der Speicher knapp wird. Daten deshalb mit `@capacitor/preferences` bzw. `@capacitor/filesystem` speichern.
-- [ ] **Export und Import** aller Daten als Datei, z. B. für ein neues Handy
+- [x] **Speicherung absichern:** iOS kann den `localStorage` einer App löschen, wenn der Speicher knapp wird. Die App speichert deshalb zusätzlich mit `@capacitor/preferences` und nimmt beim Start den neueren Stand (`www/js/speicher.js`). *Test auf dem Handy steht noch aus.*
+- [x] **Export und Import** aller Daten als Datei, z. B. für ein neues Handy (Startseite → Einstellungen → „Sicherung speichern“ / „Sicherung laden“; auf dem Handy über „Teilen“)
 - [ ] **KI einbauen:** Alle KI-Aufrufe laufen über eine Funktion `callAI()`, die direkt die Claude API anspricht (statt `window.claude`). In den Einstellungen gibt es ein Feld für den API-Schlüssel. Dazu ein kurzer Hinweis, dass KI-Antworten Fehler enthalten können.
   - ⚠️ *Kostet Geld (pro Anfrage).* Vorher: API-Konto in der Anthropic Console anlegen (muss eine volljährige Person haben), Ausgabenlimit einstellen, Schlüssel erzeugen.
 - [ ] Kamera: `@capacitor/camera` statt des Browser-Dateiwählers, mit deutschen Begründungstexten für die Berechtigung

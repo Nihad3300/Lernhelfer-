@@ -111,4 +111,11 @@ function renderSettings() {
   } else {
     box.append(el("p", { class: "hint" }, "Erinnerungen an Termine und Karteikarten gibt es in der App auf dem Handy."));
   }
+  // Sicherung, z. B. für ein neues Handy
+  const file = el("input", { type: "file", accept: "application/json,.json", hidden: "" });
+  file.addEventListener("change", () => { importData(file.files[0]); file.value = ""; });
+  box.append(el("div", { class: "row" },
+    el("button", { class: "ghost", onclick: exportData }, "Sicherung speichern"),
+    el("button", { class: "ghost", onclick: () => file.click() }, "Sicherung laden"), file));
+  box.append(el("p", { class: "hint" }, "Speichert alle Fächer, Karten, Notizen und Termine in einer Datei. Beim Laden wird der jetzige Stand ersetzt."));
 }

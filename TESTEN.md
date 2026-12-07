@@ -45,3 +45,9 @@ Jedes Mal, wenn du testen willst:
 5. Beim ersten Mal auf dem iPhone den **Entwicklermodus** einschalten (Einstellungen → Datenschutz & Sicherheit → Entwicklermodus) und das Handy neu starten.
 
 Später verteilen wir die iPhone-Version über **TestFlight**. Dann können auch Freunde testen, ohne dass ihr Handy am Mac hängt.
+
+## Was du auf dem Handy ausprobieren solltest
+
+- **Speichern:** Ein Fach mit Karten anlegen, die App ganz schließen (aus der App-Übersicht wischen) und wieder öffnen. Alles muss noch da sein.
+- **Sicherung:** Startseite → Einstellungen → „Sicherung speichern“. Das Teilen-Menü öffnet sich, dort z. B. „In Dateien sichern“ oder Google Drive wählen. Danach mit „Sicherung laden“ die Datei wieder auswählen.
+- **Erinnerungen:** In den Einstellungen einschalten und erlauben, dann einen Termin für morgen eintragen. Die Erinnerung kommt am Vortag um 17 Uhr.
