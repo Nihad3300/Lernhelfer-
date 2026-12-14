@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hintergrund des Startbildschirms ab Android 12 (hell). Die dunkle Farbe steht in values-night. -->
+<resources>
+    <color name="splash_hintergrund">#F3F6FF</color>
+</resources>

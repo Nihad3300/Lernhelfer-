@@ -53,7 +53,7 @@ Abhaken mit `[x]`.
 - [ ] **KI einbauen:** Alle KI-Aufrufe laufen über eine Funktion `callAI()`, die direkt die Claude API anspricht (statt `window.claude`). In den Einstellungen gibt es ein Feld für den API-Schlüssel. Dazu ein kurzer Hinweis, dass KI-Antworten Fehler enthalten können.
   - ⚠️ *Kostet Geld (pro Anfrage).* Vorher: API-Konto in der Anthropic Console anlegen (muss eine volljährige Person haben), Ausgabenlimit einstellen, Schlüssel erzeugen.
 - [ ] Kamera: `@capacitor/camera` statt des Browser-Dateiwählers, mit deutschen Begründungstexten für die Berechtigung
-- [ ] App-Icon und Startbildschirm mit `@capacitor/assets`
+- [x] App-Icon und Startbildschirm mit `@capacitor/assets`: zwei Karteikarten mit Haken auf Blau. Ändern: `assets/quelle/zeichen.svg` bearbeiten, dann `node assets/quelle/bauen.js` und `npx capacitor-assets generate --android --ios`
 - [ ] Safe Areas (Notch und Home-Leiste) für die Tab-Leiste und den Chat-Knopf prüfen
 - [ ] Ohne Internet: Fächer, Karten, Notizen und Kalender funktionieren, die KI zeigt einen verständlichen Hinweis
 - [ ] Auf meinen Geräten testen, auch die **Erinnerungen**

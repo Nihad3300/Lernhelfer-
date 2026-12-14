@@ -1,0 +1,12 @@
+<!-- Das Zeichen der App: zwei Karteikarten, vorne ein Haken. 1024 x 1024, Mitte bei 512/512. -->
+<g stroke="#0f1b4d" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-12 512 512) translate(-70 -78)">
+    <rect x="322" y="377" width="380" height="270" rx="40" fill="#ffffff"/>
+    <path d="M382 452h170M382 512h230" fill="none" stroke="#c9d3f7" stroke-width="22"/>
+  </g>
+  <g transform="rotate(7 512 512) translate(58 64)">
+    <rect x="326" y="391" width="400" height="285" rx="42" fill="#0f1b4d" transform="translate(16 18)"/>
+    <rect x="312" y="370" width="400" height="285" rx="42" fill="#ffd23f"/>
+    <path d="M420 520l64 62 126-134" fill="none" stroke-width="44"/>
+  </g>
+</g>
