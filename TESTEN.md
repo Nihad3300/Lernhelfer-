@@ -15,6 +15,10 @@ Bei jeder Änderung an der App baut GitHub automatisch eine neue Testversion.
 5. Die Datei auf dem Android-Handy öffnen. Beim ersten Mal fragt Android, ob der Browser oder Dateimanager Apps installieren darf: **Zulassen**.
 6. **Installieren** tippen, fertig.
 
+**„App nicht installiert“?**
+- Die ZIP-Datei muss erst entpackt werden. Öffne die Datei `app-debug.apk`, nicht die ZIP.
+- Bis zum 21. Dezember 2026 hatte jede APK einen anderen Schlüssel. Deshalb lässt sich eine neue APK nicht über eine alte installieren. **Einmalig:** In der alten App unter Einstellungen „Sicherung speichern“, dann die alte App deinstallieren, die neue installieren und die Sicherung laden. Seitdem haben alle APKs denselben Schlüssel (`android/app/lernhelfer-test.keystore`), und Updates klappen direkt.
+
 Einen neuen Lauf kannst du jederzeit selbst starten: Actions → „Android-Test-App bauen“ → **Run workflow**.
 
 ## iPhone: App über den Mac installieren

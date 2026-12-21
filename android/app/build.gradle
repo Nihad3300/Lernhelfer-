@@ -16,7 +16,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Fester Test-Schlüssel: Ohne ihn erzeugt GitHub bei jedem Bau einen neuen,
+    // und Android verweigert dann das Update ("App nicht installiert").
+    // Nur für Testversionen, das Passwort ist das übliche "android".
+    signingConfigs {
+        debug {
+            storeFile file("lernhelfer-test.keystore")
+            storeType "pkcs12"
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
