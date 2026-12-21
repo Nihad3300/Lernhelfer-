@@ -302,6 +302,27 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 .kpi small{display:block;color:rgba(255,255,255,.92);font-size:.85rem}
 .kpi b{display:block;font-size:1.45rem;font-weight:600;line-height:1.2}
 .ring span{font-weight:700}
+/* Fächer als Ordner-Karten */
+.kpi.subj{text-align:left;font:inherit;cursor:pointer}
+.kpi.subj b{font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi.subj small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.subj:active{transform:scale(.97)}
+.kpi.newf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;background:transparent;color:var(--mute);border:2px dashed var(--line);box-shadow:none;font-weight:600}
+.kpi.newf::before,.kpi.newf::after{display:none}
+.kpi.newf span{font-size:2rem;line-height:1}
+#subjectAdd{margin-top:12px}
+/* Fach-Ansicht: Lern-Kacheln */
+#subjectView h1{margin-bottom:10px}
+#subjectView .tchips{margin-bottom:12px}
+#scope{margin-bottom:10px;padding:8px 12px;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;text-align:left;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:16px}
+.tile .ic{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tile b{align-self:end;font-size:.92rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{align-self:start;color:var(--mute);font-weight:500;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page textarea{min-height:90px}
+.subjopts{margin-top:16px}
+.subjopts button{padding:8px 12px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -329,10 +350,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
   </form>
   <input id="search" type="search" placeholder="Suchen …" aria-label="Suchen" maxlength="60">
   <div id="searchRes"></div>
-  <div id="homeMain">
-  <h2>Heute lernen</h2>
-  <div class="cards" id="today"></div>
-  </div>
+  <div id="homeMain"></div>
 </div>
 
 <div id="v-time" hidden>
@@ -392,60 +410,63 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 </div>
 
 <div id="v-fach" hidden>
-  <h1>Fächer</h1>
-  <div class="panel"><h3>Aktivität</h3><div class="dash" id="dash"></div></div>
-  <div class="panel duo">
-    <div><h3>Lernfortschritt</h3><div class="pw" id="ringBox"></div></div>
-    <div><h3>Heute</h3><div id="dayBox"></div></div>
+  <div id="fachHome">
+    <h1>Fächer</h1>
+    <div class="panel"><h3>Deine Fächer</h3>
+      <div class="dash" id="subjects"></div>
+      <div class="add" id="subjectAdd" hidden>
+        <input id="newSubject" placeholder="Neues Fach, z. B. Biologie" maxlength="40" aria-label="Neues Fach">
+        <button id="addSubject">Anlegen</button>
+      </div>
+    </div>
+    <div class="panel"><h3>Aktivität</h3><div class="dash" id="dash"></div></div>
+    <div class="panel duo">
+      <div><h3>Lernfortschritt</h3><div class="pw" id="ringBox"></div></div>
+      <div><h3>Heute</h3><div id="dayBox"></div></div>
+    </div>
   </div>
-  <h2>Deine Fächer</h2>
-
-  <div class="add" id="subjectAdd" hidden>
-    <input id="newSubject" placeholder="Neues Fach, z. B. Biologie" maxlength="40" aria-label="Neues Fach">
-    <button id="addSubject">Anlegen</button>
-  </div>
-  <div class="chips" id="subjects"></div>
 
   <section id="subjectView" hidden>
-    <h2 id="subjectTitle"></h2>
-    <div class="add" style="margin:0 0 10px">
-      <input id="newTopic" placeholder="Neues Thema, z. B. Zellaufbau" maxlength="60" aria-label="Neues Thema">
-      <button id="addTopic">Thema anlegen</button>
-    </div>
+    <button class="ghost back" id="subjBack">‹ Alle Fächer</button>
+    <h1 id="subjectTitle"></h1>
     <div class="chips tchips" id="tchips"></div>
+    <div class="add" id="topicAdd" hidden>
+      <input id="newTopic" placeholder="Neues Thema, z. B. Zellaufbau" maxlength="60" aria-label="Neues Thema">
+      <button id="addTopic">Anlegen</button>
+    </div>
+
+    <div id="helpBox">
+      <select id="scope" aria-label="Wofür soll die Hilfe gelten?"></select>
+      <div class="tiles">
+        <button class="tile" id="bLearn" data-ic="cards" style="--c:#e8a400"><b>Karteikarten</b><small id="bLearnInfo"></small></button>
+        <button class="tile" id="bCards" data-ic="spark" style="--c:#a463e6"><b>Karten erstellen</b><small>mit KI</small></button>
+        <button class="tile" id="bQuiz" data-ic="quiz" style="--c:#5d9fe6"><b>Quiz</b><small>Ankreuzen</small></button>
+        <button class="tile" id="bSum" data-ic="doc" style="--c:#21b37a"><b>Zusammenfassung</b><small>Stichpunkte</small></button>
+        <button class="tile" id="bTest" data-ic="check" style="--c:#e8894a"><b>Test</b><small>mit Note</small></button>
+        <button class="tile" id="bOpen" data-ic="chat" style="--c:#d45cbc"><b>Abfragen</b><small>offene Fragen</small></button>
+      </div>
+      <button class="ghost" id="bWrong" hidden></button>
+      <div class="add">
+        <input id="question" placeholder="Eigene Frage zum Thema" aria-label="Eigene Frage">
+        <button id="bAsk">Fragen</button>
+      </div>
+      <div class="out" id="out" aria-live="polite" hidden></div>
+      <div class="row" id="more" hidden style="margin-top:8px">
+        <button class="ghost" data-more="Erkläre es noch einfacher, mit kurzen Sätzen, wie für jemanden, der das Thema zum ersten Mal hört.">Einfacher erklären</button>
+        <button class="ghost" data-more="Erkläre es anhand eines konkreten Beispiels aus dem Alltag.">Mit Beispiel</button>
+        <button class="ghost" data-more="Gib eine kurze, einprägsame Eselsbrücke oder Merkhilfe dazu.">Als Eselsbrücke</button>
+      </div>
+      <div id="study" hidden></div>
+    </div>
+
+    <h2>Material zum Thema</h2>
     <div id="topics" class="pages" aria-label="Themen, wische nach links oder rechts"></div>
     <div class="dots" id="dots"></div>
-    <div class="row" style="margin-top:12px">
+    <div class="row subjopts">
       <button class="ghost" id="subjLeft" aria-label="Fach nach links schieben">◀</button>
       <button class="ghost" id="subjRight" aria-label="Fach nach rechts schieben">▶</button>
       <button class="ghost" id="subjNotes">Notizen zum Fach</button>
       <button class="ghost" id="delSubject">Fach löschen</button>
-    </div>
-
-    <div id="helpBox">
-    <h2>Lernhilfe</h2>
-    <div class="ask">
-      <select id="scope" aria-label="Wofür soll die Hilfe gelten?"></select>
-      <div class="row">
-        <button id="bSum">Zusammenfassung</button>
-        <button id="bCards">Karteikarten</button>
-        <button id="bQuiz">Quiz</button>
-        <button id="bTest">Abschlusstest</button>
-        <button id="bOpen">Abfragen</button>
-      </div>
-      <button class="ghost" id="bWrong" hidden></button>
-      <div class="add" style="margin-top:0">
-        <input id="question" placeholder="Eigene Frage stellen" aria-label="Eigene Frage">
-        <button id="bAsk">Fragen</button>
-      </div>
-    </div>
-    <div class="out" id="out" aria-live="polite">Wähle ein Thema und tippe auf eine Hilfe.</div>
-    <div class="row" id="more" hidden style="margin-top:8px">
-      <button class="ghost" data-more="Erkläre es noch einfacher, mit kurzen Sätzen, wie für jemanden, der das Thema zum ersten Mal hört.">Einfacher erklären</button>
-      <button class="ghost" data-more="Erkläre es anhand eines konkreten Beispiels aus dem Alltag.">Mit Beispiel</button>
-      <button class="ghost" data-more="Gib eine kurze, einprägsame Eselsbrücke oder Merkhilfe dazu.">Als Eselsbrücke</button>
-    </div>
-    <div id="study" hidden></div>
     </div>
   </section>
 </div>

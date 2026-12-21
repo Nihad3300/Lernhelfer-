@@ -256,6 +256,10 @@ const ICONS = {
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
   flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  spark: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
+  doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
 };
 function ico(n, size) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -296,3 +300,17 @@ function renderDash() {
     row("bolt", "#e8a400", due ? due + (due === 1 ? " Karte fällig" : " Karten fällig") : "Keine Karte fällig", el("small", {}, (state.reviews[t] || 0) + " heute wiederholt")),
     row("flag", "#ff6a3d", next ? next.title : "Kein Termin geplant", el("small", {}, next ? shortDate(next.date) + (daysUntil(next.date) > 0 ? ", in " + plural(daysUntil(next.date), "Tag", "Tagen") : ", heute") : "Trag Arbeiten im Kalender ein")));
 }
+
+// ---------- Lern-Kacheln in der Fach-Ansicht ----------
+document.querySelectorAll(".tile[data-ic]").forEach(b => b.prepend(el("span", { class: "ic" }, ico(b.dataset.ic, 20))));
+function refreshTiles() {
+  const s = subj(), t = s && s.topics[topicIdx];
+  const info = $("#bLearnInfo");
+  if (!t) { info.textContent = ""; return; }
+  const due = t.cards.filter(isDue).length;
+  info.textContent = !t.cards.length ? "noch keine" : due ? due + " fällig" : plural(t.cards.length, "Karte", "Karten");
+}
+$("#bLearn").addEventListener("click", () => {
+  const s = subj(), t = s && s.topics[topicIdx];
+  if (t) manageCards(s, t);
+});

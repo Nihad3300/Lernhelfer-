@@ -2,17 +2,29 @@
 
 function render() {
   renderDash();
+  // Übersicht: jedes Fach als Ordner-Karte, dazu eine Karte „Neues Fach“
   const box = $("#subjects");
   box.replaceChildren();
-  box.append(el("button", { class: "chip plus", "aria-label": "Neues Fach anlegen", onclick: () => { const a = $("#subjectAdd"); a.hidden = !a.hidden; if (!a.hidden) $("#newSubject").focus(); } }, "+"));
-  if (!state.subjects.length) box.append(el("div", { class: "empty" }, "Noch kein Fach. Tippe auf das Plus, um dein erstes anzulegen."));
   state.subjects.forEach(s => {
-    box.append(el("button", { class: "chip" + (s.id === cur && isOpen ? " on" : ""), style: "--tab:" + tabColor(s), onclick: () => switchSubject(s.id) }, s.name));
+    const c = tabColor(s), cards = s.topics.flatMap(t => t.cards);
+    const due = cards.filter(isDue).length, sure = cards.filter(k => k.lvl >= SURE_LVL).length;
+    const info = [plural(s.topics.length, "Thema", "Themen")];
+    if (due) info.push(due + " fällig"); else if (cards.length) info.push(Math.round(sure / cards.length * 100) + " % sicher");
+    box.append(el("button", { class: "kpi subj", style: "--c1:color-mix(in srgb," + c + " 55%,#fff);--c2:" + c, onclick: () => openSubjectView(s.id) },
+      el("span", { class: "ic" }, ico("book", 18)), el("b", {}, s.name), el("small", {}, info.join(" · "))));
   });
+  box.append(el("button", { class: "kpi newf", onclick: () => { const a = $("#subjectAdd"); a.hidden = !a.hidden; if (!a.hidden) $("#newSubject").focus(); } },
+    el("span", {}, "+"), "Neues Fach"));
+
   const s = subj();
-  $("#subjectView").hidden = !s;
-  if (!s) return;
+  const open = isOpen && !!s;
+  $("#fachHome").hidden = open;
+  $("#subjectView").hidden = !open;
+  if (!open) return;
   $("#subjectTitle").textContent = s.name;
+  $("#subjectView").style.setProperty("--tab", tabColor(s));
+  $("#topicAdd").hidden = !!s.topics.length && !addingTopic;
+  $("#helpBox").hidden = !s.topics.length;
 
   const tbox = $("#topics");
   tbox.replaceChildren();
@@ -28,26 +40,24 @@ function render() {
       offerUndo("Thema gelöscht", () => { s.topics.splice(Math.min(i, s.topics.length), 0, t); topicIdx = i; topicsOpen = true; render(); });
     } }, "Thema löschen");
     const st = topicStats(s, t);
-    const cardsBtn = el("button", { onclick: () => manageCards(s, t) }, "Karteikarten (" + t.cards.length + ")" + (st.due ? " · " + st.due + " fällig" : ""));
     const left = el("button", { class: "ghost", "aria-label": "Thema nach links schieben", onclick: () => moveTopic(s, i, -1) }, "◀");
     const right = el("button", { class: "ghost", "aria-label": "Thema nach rechts schieben", onclick: () => moveTopic(s, i, 1) }, "▶");
     if (i === 0) left.disabled = true;
     if (i === s.topics.length - 1) right.disabled = true;
     tbox.append(el("section", { class: "page" },
       el("h3", {}, t.name),
-      el("small", { class: "cnt" }, "Seite " + (i + 1) + " von " + s.topics.length + ", wische zum Blättern"),
       el("small", { class: "prog" }, el("i", { style: "background:" + ampel(st.val) }), st.text),
-      ta, el("div", { class: "row" }, cardsBtn, photoBtn(t, ta)), el("div", { class: "row" }, left, right, del)));
+      el("p", { class: "hint" }, "Füge hier den Text vom Arbeitsblatt ein oder mach ein Foto. Daraus macht die KI Karten, Quiz und Tests."),
+      ta, el("div", { class: "row" }, photoBtn(t, ta), left, right, del)));
   });
   const dots = $("#dots");
   dots.replaceChildren();
   s.topics.forEach((t, i) => dots.append(el("button", { class: "dot", "aria-label": "Zu " + t.name, onclick: () => goTo(i) })));
   requestAnimationFrame(() => tbox.scrollTo({ left: topicIdx * tbox.clientWidth }));
-  tbox.classList.toggle("shut", !topicsOpen);
-  $("#helpBox").classList.toggle("shut", !topicsOpen);
   const tc = $("#tchips");
   tc.replaceChildren();
-  s.topics.forEach((t, i) => tc.append(el("button", { class: "chip" + (i === topicIdx && topicsOpen ? " on" : ""), style: "--tab:" + tabColor(s), onclick: () => tapTopic(i) }, t.name)));
+  tc.append(el("button", { class: "chip plus", "aria-label": "Neues Thema anlegen", onclick: () => { addingTopic = !addingTopic; render(); if (addingTopic) $("#newTopic").focus(); } }, "+"));
+  s.topics.forEach((t, i) => tc.append(el("button", { class: "chip" + (i === topicIdx ? " on" : ""), style: "--tab:" + tabColor(s), onclick: () => goTo(i) }, t.name)));
 
   const sc = $("#scope");
   const prev = sc.value;
@@ -63,27 +73,33 @@ function render() {
   $("#subjRight").disabled = si === state.subjects.length - 1;
   updateNav();
 }
+let addingTopic = false;
+function openSubjectView(id) {
+  cur = id; topicIdx = 0; topicsOpen = true; isOpen = true; pendingDel = null; addingTopic = false; scopeAll = false;
+  render(); window.scrollTo(0, 0);
+}
+$("#subjBack").addEventListener("click", () => { isOpen = false; pendingDel = null; render(); window.scrollTo(0, 0); });
 
 $("#addSubject").addEventListener("click", () => {
   const v = $("#newSubject").value.trim();
   if (!v) return;
   const s = { id: uid(), name: v, color: nextColor(), topics: [], results: [], wrong: [] };
-  state.subjects.push(s); cur = s.id; topicIdx = 0; isOpen = true; $("#subjectView").classList.remove("shut"); $("#newSubject").value = ""; $("#subjectAdd").hidden = true; save(); render();
+  state.subjects.push(s); $("#newSubject").value = ""; $("#subjectAdd").hidden = true; save();
+  openSubjectView(s.id); $("#newTopic").focus();
 });
 $("#addTopic").addEventListener("click", () => {
   const v = $("#newTopic").value.trim(), s = subj();
   if (!v || !s) return;
-  s.topics.push({ id: uid(), name: v, text: "", cards: [] }); topicIdx = s.topics.length - 1; topicsOpen = true; $("#newTopic").value = ""; save(); render();
+  s.topics.push({ id: uid(), name: v, text: "", cards: [] }); topicIdx = s.topics.length - 1; topicsOpen = true; addingTopic = false; $("#newTopic").value = ""; save(); render();
 });
 $("#delSubject").addEventListener("click", () => {
   if (pendingDel === "subject") {
     const idx = state.subjects.findIndex(x => x.id === cur), s = state.subjects[idx];
     state.subjects.splice(idx, 1);
-    cur = state.subjects[0] ? state.subjects[0].id : null; pendingDel = null; save();
+    cur = state.subjects[0] ? state.subjects[0].id : null; pendingDel = null; isOpen = false; save();
     offerUndo("Fach gelöscht", () => {
       state.subjects.splice(Math.min(idx, state.subjects.length), 0, s);
-      cur = s.id; isOpen = true; topicIdx = 0; topicsOpen = true;
-      $("#subjectView").classList.remove("shut"); render();
+      openSubjectView(s.id);
     });
   } else pendingDel = "subject";
   render();
@@ -98,9 +114,10 @@ $("#scope").addEventListener("change", () => { scopeAll = $("#scope").value === 
 function updateNav() {
   const s = subj();
   document.querySelectorAll("#dots .dot").forEach((d, k) => d.classList.toggle("on", k === topicIdx));
-  document.querySelectorAll("#tchips .chip").forEach((c, k) => c.classList.toggle("on", k === topicIdx && topicsOpen));
+  document.querySelectorAll("#tchips .chip:not(.plus)").forEach((c, k) => c.classList.toggle("on", k === topicIdx));
   if (!scopeAll && s && s.topics[topicIdx]) $("#scope").value = s.topics[topicIdx].id;
   refreshWrongBtn();
+  refreshTiles();
 }
 function goTo(i) {
   topicIdx = i;
@@ -108,67 +125,6 @@ function goTo(i) {
   b.scrollTo({ left: i * b.clientWidth, behavior: "smooth" });
   updateNav();
 }
-function switchSubject(id) {
-  const v = $("#subjectView");
-  pendingDel = null;
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (id === cur && isOpen) {
-    isOpen = false; render();
-    if (reduce) { v.classList.add("shut"); return; }
-    v.classList.remove("opening"); v.classList.add("closing");
-    setTimeout(() => { v.classList.remove("closing"); v.classList.add("shut"); }, 240);
-    return;
-  }
-  if (!isOpen || reduce || v.hidden) {
-    cur = id; topicIdx = 0; topicsOpen = true; isOpen = true; render();
-    v.classList.remove("shut", "closing");
-    if (!reduce && !v.hidden) v.classList.add("opening");
-    return;
-  }
-  v.classList.remove("opening");
-  v.classList.add("closing");
-  setTimeout(() => {
-    cur = id; topicIdx = 0; topicsOpen = true; render();
-    v.classList.remove("closing");
-    v.classList.add("opening");
-  }, 240);
-}
-$("#subjectView").addEventListener("animationend", () => $("#subjectView").classList.remove("opening"));
-
-function wipeHelp(open, reduce) {
-  const h = $("#helpBox");
-  h.classList.remove("opening", "closing");
-  if (open) {
-    h.classList.remove("shut");
-    if (!reduce) h.classList.add("opening");
-  } else {
-    if (reduce) { h.classList.add("shut"); return; }
-    h.classList.add("closing");
-    setTimeout(() => { h.classList.remove("closing"); h.classList.add("shut"); }, 240);
-  }
-}
-$("#helpBox").addEventListener("animationend", () => $("#helpBox").classList.remove("opening"));
-function tapTopic(i) {
-  const b = $("#topics");
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (i === topicIdx && topicsOpen) {
-    topicsOpen = false; updateNav();
-    wipeHelp(false, reduce);
-    if (reduce) { b.classList.add("shut"); return; }
-    b.classList.remove("opening"); b.classList.add("closing");
-    setTimeout(() => { b.classList.remove("closing"); b.classList.add("shut"); }, 240);
-    return;
-  }
-  const wasShut = !topicsOpen;
-  topicsOpen = true; topicIdx = i;
-  if (wasShut) wipeHelp(true, reduce);
-  b.classList.remove("shut", "closing");
-  if (wasShut && !reduce) b.classList.add("opening");
-  requestAnimationFrame(() => b.scrollTo({ left: i * b.clientWidth, behavior: wasShut ? "auto" : "smooth" }));
-  updateNav();
-}
-$("#topics").addEventListener("animationend", () => $("#topics").classList.remove("opening"));
-
 let scrollTimer;
 $("#topics").addEventListener("scroll", () => {
   clearTimeout(scrollTimer);

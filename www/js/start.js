@@ -30,17 +30,6 @@ function openSubject(id, topic) {
 function renderHome() {
   $("#hello").textContent = greet() + "!";
   renderHero();
-  // Heute lernen: fällige Karten und Lernplan
-  const cards = allCards(), td = $("#today"); td.replaceChildren();
-  const due = cards.filter(x => isDue(x.c));
-  if (due.length) td.append(el("button", { class: "sc", style: "--tab:var(--hl)", onclick: () => startReview(due, "Wiederholen") },
-    due.length + (due.length === 1 ? " Karteikarte fällig" : " Karteikarten fällig"), el("small", {}, "Jetzt wiederholen")));
-  planItems().forEach(p => td.append(el("button", { class: "sc", style: "--tab:" + tabColor(p.s), onclick: () => openSubject(p.s.id, p.topic ? p.s.topics.indexOf(p.topic) : 0) },
-    p.e.title + (p.d === 1 ? " ist morgen" : " in " + p.d + " Tagen"),
-    el("small", {}, p.topic ? "Heute: " + p.topic.name : "Heute: alles noch einmal durchgehen"))));
-  if (!td.children.length) td.append(el("div", { class: "empty" }, cards.length
-    ? "Für heute ist alles erledigt. Stark!"
-    : "Lege bei einem Thema Karteikarten an. Fällige Karten und dein Lernplan erscheinen dann hier."));
 }
 
 $("#gear").addEventListener("click", () => go("set"));
@@ -103,7 +92,10 @@ $("#askbar").addEventListener("submit", e => {
   toggleChat(true);
   if (q) { $("#cq").value = q; chatSend(); }
 });
-document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => go(b.dataset.t)));
+document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.t === "fach") isOpen = false; // Reiter „Fächer“ zeigt immer die Übersicht
+  go(b.dataset.t);
+}));
 
 // ---------- Suche ----------
 function doSearch() {

@@ -5,7 +5,7 @@ let state = { subjects: [] };
 let cur = null;
 let pendingDel = null;
 let topicIdx = 0;
-let isOpen = true;
+let isOpen = false; // ist gerade ein Fach geöffnet (statt der Fächer-Übersicht)?
 let topicsOpen = true;
 
 const $ = s => document.querySelector(s);
