@@ -25,6 +25,7 @@ function openSubject(id, topic) {
 }
 function renderHome() {
   $("#hello").textContent = greet() + "!";
+  renderHero();
   const nt = state.subjects.reduce((a, s) => a + s.topics.length, 0);
   const cards = allCards(), st = streak();
   $("#stats").replaceChildren(
@@ -63,7 +64,64 @@ function renderHome() {
 }
 
 $("#hNote").addEventListener("click", () => { noteFilter = null; newNote(); });
-$("#hChat").addEventListener("click", () => toggleChat(true));
+
+// ---------- Startbildschirm: Maskottchen, Schnellwahl, Frage an die KI ----------
+// Kleine Pixelbilder: jede Zeile ist eine Pixelreihe, jeder Buchstabe eine Farbe, "." ist leer.
+const PIX = { O: "#0f1b4d", Y: "#ffd23f", D: "#e8b400", W: "#fff", P: "#ff8a7a", R: "#ff4d2e", G: "#ffb020", B: "#2f4bff" };
+function pixel(rows, size) {
+  const w = rows[0].length, h = rows.length;
+  let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (PIX[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PIX[c]}"/>`; }));
+  return `<svg viewBox="0 0 ${w} ${h}" ${size ? `width="${Math.round(size * w / h)}" height="${size}"` : 'width="100%"'} aria-hidden="true">${r}</svg>`;
+}
+const MASCOT = [
+  "....OOOOOOOO....",
+  "...OYYYYYYYYO...",
+  "..OYYYYYYYYYYO..",
+  "..OYWWYYYYWWYO..",
+  "..OYWOYYYYWOYO..",
+  "..OYWOYYYYWOYO..",
+  "..OYYYYYYYYYYO..",
+  "..OPPYYOOYYPPO..",
+  "..OYYYYYYYYYYO..",
+  "..OYDDDDDDDDYO..",
+  "..OYYYYYYYYYYO..",
+  "..OYDDDDDDYYYO..",
+  "...OYYYYYYYYO...",
+  "....OOOOOOOO....",
+  "....OO....OO....",
+];
+const FLAME = ["..R...", ".RR..R", ".RGR.R", "RRGGRR", "RGGGGR", "RGWWGR", ".RGGR."];
+const BOLT = ["...BB", "..BB.", ".BBBB", "BBBB.", "..BB.", ".BB..", ".B..."];
+$("#mascot").innerHTML = pixel(MASCOT);
+
+function dueCards() { return allCards().filter(x => isDue(x.c)); }
+function renderHero() {
+  const st = streak(), due = dueCards();
+  $("#pStreak").innerHTML = pixel(FLAME, 18) + "<b>" + st + "</b>";
+  $("#pDue").innerHTML = pixel(BOLT, 18) + "<b>" + due.length + "</b>";
+  $("#heroText").textContent = due.length
+    ? (due.length === 1 ? "1 Karteikarte wartet auf dich." : due.length + " Karteikarten warten auf dich.")
+    : state.subjects.length ? "Was lernen wir heute?" : "Leg dein erstes Fach an, dann geht's los.";
+  $("#heroGo").textContent = due.length ? "Jetzt wiederholen" : state.subjects.length ? "Los geht's" : "Fach anlegen";
+}
+$("#heroGo").addEventListener("click", () => {
+  const due = dueCards();
+  if (due.length) startReview(due, "Wiederholen"); else go("fach");
+});
+[["Karteikarten", "var(--hl)", () => { const d = dueCards(); d.length ? startReview(d, "Wiederholen") : (toast("Gerade ist keine Karte fällig."), go("fach")); }],
+ ["Quiz", "#ff8a7a", () => go("fach")],
+ ["Notiz", "var(--ok)", () => { noteFilter = null; newNote(); }],
+ ["Kalender", "var(--ac)", () => go("cal")],
+ ["Lernzeit", "#ff7a45", () => $("#timer").scrollIntoView({ behavior: "smooth", block: "center" })]
+].forEach(([t, c, f]) => $("#quick").append(el("button", { type: "button", style: "--c:" + c, onclick: f }, el("i"), t)));
+$("#askbar").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("#askIn").value.trim();
+  $("#askIn").value = "";
+  toggleChat(true);
+  if (q) { $("#cq").value = q; chatSend(); }
+});
 document.querySelectorAll("#tabbar button").forEach(b => b.addEventListener("click", () => go(b.dataset.t)));
 
 // ---------- Suche ----------

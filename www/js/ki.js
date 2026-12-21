@@ -268,7 +268,7 @@ function addMsg(cls, text) {
 function toggleChat(open) {
   const c = $("#chat");
   c.hidden = !open;
-  $("#fab").setAttribute("aria-expanded", String(open));
+  document.body.classList.toggle("chatting", open);
   if (open) {
     if (!$("#msgs").children.length) addMsg("a", "Hallo! Ich bin dein Lernhelfer. Stell mir eine Frage, gern auch zu deinem aktuellen Fach.");
     $("#cq").focus();
@@ -299,7 +299,6 @@ async function chatSend() {
   }
   chatBusy = false; $("#cs").disabled = false;
 }
-$("#fab").addEventListener("click", () => toggleChat($("#chat").hidden));
 $("#chatClose").addEventListener("click", () => toggleChat(false));
 $("#cs").addEventListener("click", chatSend);
 $("#cq").addEventListener("keydown", e => { if (e.key === "Enter") chatSend(); });

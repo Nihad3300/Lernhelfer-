@@ -11,6 +11,10 @@
 
 Abhaken mit `[x]`.
 
+**Stand 14. Dezember 2026:** Neuer Chat gestartet, am Code nichts geändert. Alles ist committet und auf GitHub gepusht. Offen:
+- [ ] **Pull Request** von `claude/lern-app-aufbau-d2wuqo` nach `main` von Hand anlegen: https://github.com/Nihad3300/Lernhelfer-/compare/main...claude/lern-app-aufbau-d2wuqo?expand=1 (Claude konnte das nicht, weil das Programm `gh` auf dem Mac fehlt. Wer es installiert, kann Claude PRs selbst anlegen lassen.)
+- **Nächster Schritt in der App:** ein offener Punkt aus Phase 1, z. B. „KI einbauen“ (kostet Geld, vorher API-Konto nötig) oder kostenlos: Safe Areas, Ohne Internet, Kamera.
+
 ---
 
 ## Erledigt: App verbessern und Lernfunktionen
@@ -54,6 +58,7 @@ Abhaken mit `[x]`.
   - ⚠️ *Kostet Geld (pro Anfrage).* Vorher: API-Konto in der Anthropic Console anlegen (muss eine volljährige Person haben), Ausgabenlimit einstellen, Schlüssel erzeugen.
 - [ ] Kamera: `@capacitor/camera` statt des Browser-Dateiwählers, mit deutschen Begründungstexten für die Berechtigung
 - [x] App-Icon und Startbildschirm mit `@capacitor/assets`: zwei Karteikarten mit Haken auf Blau. Ändern: `assets/quelle/zeichen.svg` bearbeiten, dann `node assets/quelle/bauen.js` und `npx capacitor-assets generate --android --ios`
+- [x] **Neuer Startbildschirm** (21. Dezember 2026): Pixel-Maskottchen in der Mitte mit Begrüßung und „Los geht's“-Knopf, oben Lernserie (Flamme) und fällige Karten (Blitz), darunter Schnellwahl (Karteikarten, Quiz, Notiz, Kalender, Lernzeit) und ein Feld „Frag den Lernhelfer …“. Die schwebende KI-Sprechblase ist weg; der Chat öffnet sich jetzt über dieses Feld auf der Startseite. Leichter Pixel-Look nur auf dem Startbildschirm. Das Maskottchen steht als Pixelbild in `www/js/start.js` (`MASCOT`).
 - [ ] Safe Areas (Notch und Home-Leiste) für die Tab-Leiste und den Chat-Knopf prüfen
 - [ ] Ohne Internet: Fächer, Karten, Notizen und Kalender funktionieren, die KI zeigt einen verständlichen Hinweis
 - [ ] Auf meinen Geräten testen, auch die **Erinnerungen**
