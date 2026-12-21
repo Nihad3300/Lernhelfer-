@@ -11,9 +11,11 @@
 
 Abhaken mit `[x]`.
 
-**Stand 14. Dezember 2026:** Neuer Chat gestartet, am Code nichts geändert. Alles ist committet und auf GitHub gepusht. Offen:
-- [ ] **Pull Request** von `claude/lern-app-aufbau-d2wuqo` nach `main` von Hand anlegen: https://github.com/Nihad3300/Lernhelfer-/compare/main...claude/lern-app-aufbau-d2wuqo?expand=1 (Claude konnte das nicht, weil das Programm `gh` auf dem Mac fehlt. Wer es installiert, kann Claude PRs selbst anlegen lassen.)
-- **Nächster Schritt in der App:** ein offener Punkt aus Phase 1, z. B. „KI einbauen“ (kostet Geld, vorher API-Konto nötig) oder kostenlos: Safe Areas, Ohne Internet, Kamera.
+**Stand 21. Dezember 2026 (zum Weitermachen):** Alles ist committet und auf GitHub. Heute gemacht: neuer Startbildschirm mit Pixel-Maskottchen, neues dunkles Design mit Ordner-Karten, Lernzeit und Einstellungen als eigene Seiten, Fächer als Ordner-Karten, Thema in drei Schritten (Blätter → Lernen → Test) mit KI im Hintergrund, Animationen. Die APK ist jetzt immer gleich signiert und liegt als Direkt-Download hier: https://github.com/Nihad3300/Lernhelfer-/releases/download/test-apk/Lernhelfer.apk
+- **Nächster Schritt:** „KI einbauen“ (siehe unten). Ohne das erstellt die KI in der APK nichts. ⚠️ Kostet Geld: vorher API-Konto in der Anthropic Console (volljährige Person), Ausgabenlimit einstellen, Schlüssel erzeugen.
+- Kostenlos möglich: Safe Areas, Ohne Internet, Kamera.
+- [ ] **Pull Request** von `claude/lern-app-aufbau-d2wuqo` nach `main` von Hand anlegen: https://github.com/Nihad3300/Lernhelfer-/compare/main...claude/lern-app-aufbau-d2wuqo?expand=1 (`gh` fehlt auf dem Mac).
+- Hinweis: Der GitHub-Token auf dem Mac darf keine Dateien in `.github/workflows/` ändern. Solche Änderungen über die GitHub-Webseite hochladen.
 
 ---
 
