@@ -6,7 +6,7 @@ function show(msg, isErr) { const o = $("#out"); $("#study").hidden = true; $("#
 const NO_AI = "Die KI ist in dieser Ansicht nicht verfügbar. Öffne die Seite in der Claude-App oder auf claude.ai.";
 const MAX_MATERIAL = 30000;
 function getSample() { return (async () => { try { return window.claude ? await window.claude.use("sample") : null; } catch (e) { return null; } })(); }
-function aiBusy(on) { document.querySelectorAll("#bSum,#bCards,#bQuiz,#bTest,#bOpen,#bAsk,#more button").forEach(b => b.disabled = on); }
+function aiBusy(on) { document.querySelectorAll("#bOpen,#bTestAll,#bAsk,#more button").forEach(b => b.disabled = on); }
 const AI_FAIL = "Das hat nicht geklappt. Versuche es gleich noch einmal.";
 // Text der gewählten Themen (ganzes Fach oder ein Thema), auf MAX_MATERIAL Zeichen gekürzt.
 function material(s) {
@@ -38,10 +38,7 @@ async function ask(task) {
 let lastAnswer = "";
 document.querySelectorAll("#more button").forEach(b => b.addEventListener("click", () =>
   ask(b.dataset.more + "\n\nDeine letzte Antwort war:\n" + lastAnswer)));
-$("#bSum").addEventListener("click", () => ask("Fasse das Material in wenigen Stichpunkten zusammen und erkläre schwierige Begriffe in einem Satz."));
-$("#bQuiz").addEventListener("click", () => gen("quiz"));
-$("#bCards").addEventListener("click", () => gen("cards"));
-$("#bTest").addEventListener("click", () => gen("test"));
+// Zusammenfassung, Quiz und Test kommen aus dem Lernstoff, den thema.js im Hintergrund erstellt.
 $("#bOpen").addEventListener("click", () => gen("open"));
 $("#bWrong").addEventListener("click", () => {
   const s = subj(); if (!s) return;
@@ -74,7 +71,7 @@ function shrink(file) {
     fr.readAsDataURL(file);
   });
 }
-function photoBtn(t, ta) {
+function photoBtn(t, ta, onDone) {
   const fin = el("input", { type: "file", accept: "image/*", multiple: "", hidden: "" });
   const b = el("button", { class: "ghost", onclick: () => fin.click() }, "Foto hinzufügen");
   fin.addEventListener("change", async () => {
@@ -93,12 +90,14 @@ function photoBtn(t, ta) {
         ta.value = t.text; save();
       }
       b.textContent = "Fertig";
+      if (onDone) onDone();
     } catch (e) { b.textContent = e.message === "nosample" ? "KI hier nicht verfügbar" : "Das hat nicht geklappt"; }
     setTimeout(() => { b.textContent = orig; b.disabled = false; }, 2500);
   });
   return el("span", {}, b, fin);
 }
-function showStudy(node) { $("#out").hidden = true; const st = $("#study"); st.hidden = false; st.replaceChildren(node); }
+// Karten, Quiz, Test und Abfragen öffnen sich als eigene Seite mit „Zurück“
+function showStudy(node, title, sub) { openLearn(title || "Lernen", sub || ""); $("#learnBox").replaceChildren(node); }
 function runCards(cards, ctx) {
   let i = 0, flip = false;
   const box = el("div");
@@ -110,14 +109,14 @@ function runCards(cards, ctx) {
   function draw() {
     box.replaceChildren();
     const c = cards[i];
-    box.append(el("button", { class: "fc" + (flip ? " back" : ""), onclick: () => { flip = !flip; draw(); } }, el("small", {}, flip ? "Antwort" : "Frage, tippen zum Umdrehen"), flip ? c.a : c.q));
+    box.append(el("button", { class: "fc" + (flip ? " back turn" : " enter"), onclick: () => { flip = !flip; draw(); } }, el("small", {}, flip ? "Antwort" : "Frage, tippen zum Umdrehen"), flip ? c.a : c.q));
     box.append(el("div", { class: "row nav" },
       el("button", { class: "ghost", onclick: () => { i = (i - 1 + cards.length) % cards.length; flip = false; draw(); } }, "Zurück"),
       el("span", {}, (i + 1) + " von " + cards.length),
       el("button", { onclick: () => { i = (i + 1) % cards.length; flip = false; draw(); } }, "Weiter")));
     if (ctx) box.append(keep);
   }
-  draw(); showStudy(box);
+  draw(); showStudy(box, "Karteikarten");
 }
 // ctx: { s: Fach, scope: "all" oder Themen-ID, kind, practice: true beim Üben falscher Fragen, mat: Material }
 function runQuiz(qs, title, ctx) {
@@ -131,7 +130,9 @@ function runQuiz(qs, title, ctx) {
       // Üben falscher Fragen zählt nicht als Ergebnis, sonst wäre die Ampel verfälscht
       if (ctx && !ctx.practice) record(ctx, score, qs.length, answers);
       else if (ctx) { logActivity(); save(); }
-      box.append(el("h3", {}, title + ": " + score + " von " + qs.length + " richtig (" + pct + " %)"),
+      if (pct >= 80) confetti();
+      box.append(el("div", { class: "result" }, el("b", {}, pct + " %"), el("span", {}, score + " von " + qs.length + " richtig")),
+        el("p", { class: "hint" }, pct >= 80 ? "Super gemacht!" : pct >= 50 ? "Schon gut, übe die falschen Fragen noch einmal." : "Lies die Zusammenfassung noch einmal und versuch es dann wieder."),
         el("div", { class: "row" }, el("button", { onclick: () => runQuiz(qs, title, ctx) }, "Noch einmal")));
       if (ctx && missed.length) {
         const keep = el("button", { class: "ghost", onclick: () => {
@@ -159,9 +160,10 @@ function runQuiz(qs, title, ctx) {
       if (!ok) fb.append(el("div", {}, whyBtn(q, k, ctx)));
       next.hidden = false;
     } }, t));
-    box.append(el("small", {}, "Frage " + (i + 1) + " von " + qs.length), el("h3", {}, q.q), ...btns, fb, next);
+    box.append(el("div", { class: "qbar" }, el("i", { style: "width:" + Math.round(i / qs.length * 100) + "%" })),
+      el("small", {}, "Frage " + (i + 1) + " von " + qs.length), el("h3", { class: "pop" }, q.q), ...btns, fb, next);
   }
-  draw(); showStudy(box);
+  draw(); showStudy(box, title, ctx && ctx.s ? ctx.s.name : "");
 }
 // Erklärt mit der KI, warum die gewählte Antwort falsch ist
 function whyBtn(q, k, ctx) {
@@ -187,7 +189,8 @@ function runOpen(qs, ctx) {
     box.replaceChildren();
     if (i >= qs.length) {
       record(ctx, pts, qs.length * 2, answers);
-      box.append(el("h3", {}, "Abfrage: " + pts + " von " + qs.length * 2 + " Punkten"), el("button", { onclick: () => runOpen(qs, ctx) }, "Noch einmal"));
+      if (pts >= qs.length * 2 * 0.8) confetti();
+      box.append(el("div", { class: "result" }, el("b", {}, pts + " / " + qs.length * 2), el("span", {}, "Punkte")), el("button", { onclick: () => runOpen(qs, ctx) }, "Noch einmal"));
       return;
     }
     const q = qs[i];
@@ -215,14 +218,10 @@ function runOpen(qs, ctx) {
     const btns = el("div", { class: "row", style: "margin-top:8px" }, check, skip);
     box.append(el("small", {}, "Frage " + (i + 1) + " von " + qs.length), el("h3", {}, q.q), ta, btns, fb, next);
   }
-  draw(); showStudy(box);
+  draw(); showStudy(box, "Abfragen", ctx.s.name);
 }
-async function gen(kind) {
-  const s = subj(); if (!s) return;
-  const mat = material(s);
-  if (!mat) { show("Füge zuerst bei einem Thema Text oder Fotos von Arbeitsblättern hinzu.", true); return; }
-  const sample = await getSample();
-  if (!sample) { show(NO_AI, true); return; }
+// Auftrag an die KI für Karteikarten, Quiz, Test oder Abfragen
+function genPrompt(kind, s, mat) {
   const n = kind === "test" ? 12 : 6;
   const T = ",\"t\":\"Name des Themas aus dem Material\"";
   const fmt = kind === "cards"
@@ -234,24 +233,35 @@ async function gen(kind) {
     : kind === "quiz" ? "Erstelle ein Quiz als Multiple-Choice."
     : kind === "open" ? "Erstelle offene Fragen zum Abfragen, die man in ein bis drei Sätzen beantworten kann."
     : "Erstelle Karteikarten zum Lernen.";
+  return "Du bist ein Lehrer. Schreibe auf Deutsch und nutze nur das Material. " + role + " " + fmt + "\n\nFach: " + s.name + "\n\nMaterial:\n" + mat;
+}
+const SUM_TASK = "Fasse das Material übersichtlich zusammen: kurze Abschnitte mit Überschrift, darunter Stichpunkte. Erkläre schwierige Begriffe in einem Satz. Schreibe einfach, für Schüler.";
+// Antwort der KI prüfen und in eine saubere Liste verwandeln (leer, wenn unbrauchbar)
+function cleanGen(kind, data) {
+  if (!Array.isArray(data)) data = (data && (data.items || data.cards || data.questions)) || [];
+  if (kind === "cards" || kind === "open") return data.filter(c => c && typeof c.q === "string" && typeof c.a === "string");
+  return data.filter(q => q && typeof q.q === "string" && Array.isArray(q.o) && q.o.length > 1 && Number.isInteger(q.c) && q.c >= 0 && q.c < q.o.length);
+}
+// Sofort erstellen und starten (Abfragen und „Ganzes Fach testen“)
+async function gen(kind) {
+  const s = subj(); if (!s) return;
+  const mat = material(s);
+  if (!mat) { toast("Füge zuerst bei einem Thema Text oder Fotos von Arbeitsblättern hinzu."); return; }
+  const sample = await getSample();
+  if (!sample) { toast(NO_AI); return; }
   const ctx = { s, scope: $("#scope").value, kind, mat };
-  const prompt = "Du bist ein Lehrer. Schreibe auf Deutsch und nutze nur das Material. " + role + " " + fmt + "\n\nFach: " + s.name + "\n\nMaterial:\n" + mat;
   aiBusy(true);
-  show("Wird erstellt …");
+  toast("Wird erstellt …", null, null, 60000);
   try {
-    let data = await sample.json(prompt, { cache: false });
-    if (!Array.isArray(data)) data = (data && (data.items || data.cards || data.questions)) || [];
-    if (kind === "cards" || kind === "open") {
-      data = data.filter(c => c && typeof c.q === "string" && typeof c.a === "string");
-      if (!data.length) throw new Error("empty");
-      if (kind === "cards") runCards(data, ctx); else runOpen(data, ctx);
-    } else {
-      data = data.filter(q => q && typeof q.q === "string" && Array.isArray(q.o) && q.o.length > 1 && Number.isInteger(q.c) && q.c >= 0 && q.c < q.o.length);
-      if (!data.length) throw new Error("empty");
-      runQuiz(data, kind === "test" ? "Abschlusstest" : "Quiz", ctx);
-    }
+    const data = cleanGen(kind, await sample.json(genPrompt(kind, s, mat), { cache: false }));
+    if (!data.length) throw new Error("empty");
+    hideToast();
+    if (kind === "cards") runCards(data, ctx);
+    else if (kind === "open") runOpen(data, ctx);
+    else runQuiz(data, kind === "test" ? "Abschlusstest" : "Quiz", ctx);
   } catch (e) {
-    show(e && e.code === "not_granted" ? "Ohne deine Zustimmung kann die KI nichts erstellen." : AI_FAIL, true);
+    hideToast();
+    toast(e && e.code === "not_granted" ? "Ohne deine Zustimmung kann die KI nichts erstellen." : AI_FAIL);
   }
   aiBusy(false);
 }

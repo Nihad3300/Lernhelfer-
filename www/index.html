@@ -316,13 +316,80 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 #subjectView .tchips{margin-bottom:12px}
 #scope{margin-bottom:10px;padding:8px 12px;font-size:.9rem}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;text-align:left;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:16px}
-.tile .ic{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
-.tile b{align-self:end;font-size:.92rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile small{align-self:start;color:var(--mute);font-weight:500;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;text-align:left;color:var(--ink);background:var(--sf2);border:1px solid var(--line);border-radius:16px}
+.tile .ic{width:36px;height:36px;margin-bottom:6px;display:grid;place-items:center;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tile b{max-width:100%;font-size:.95rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{max-width:100%;color:var(--mute);font-weight:500;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .page textarea{min-height:90px}
 .subjopts{margin-top:16px}
 .subjopts button{padding:8px 12px;font-size:.9rem}
+
+/* Thema in drei Schritten */
+.steps{list-style:none;display:flex;gap:6px;margin:4px 0 12px;padding:0}
+.steps li{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--sf2);color:var(--mute);font-weight:600;font-size:.88rem}
+.steps li span{width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:var(--line);color:var(--ink);font-size:.8rem}
+.steps li.done{color:var(--ink)}
+.steps li.done span{background:var(--ok);color:#fff}
+.step{margin-top:12px;padding:14px;background:var(--sf);border:1px solid var(--line);border-radius:20px}
+.step h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.1rem}
+.step .num{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--tab,var(--ac));color:#111;font-size:.95rem}
+.step .row.small{margin-top:12px}
+.step .row.small button{padding:6px 12px;font-size:.85rem}
+.matok{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--sf2)}
+.matok .ic{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.matok div{flex:1}.matok small{display:block;color:var(--mute)}
+.genlist{list-style:none;margin:12px 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.genlist li{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;flex-wrap:wrap}
+.genlist small{flex-basis:100%;margin-left:22px;color:var(--mute);font-weight:500}
+.genlist i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.genlist .ok i{background:var(--ok)}
+.genlist .err i{background:var(--err)}
+.genlist .busy i{border:2px solid var(--ac);border-right-color:transparent;background:none;animation:spin .8s linear infinite}
+button.big{padding:12px 20px;font-size:1rem;border:0;color:#fff;background:linear-gradient(160deg,#b896ff,#7c5cff);box-shadow:0 10px 24px -10px #7c5cff}
+button.big:disabled{opacity:.45;box-shadow:none}
+#st1 > button{margin-top:4px}
+.tile.off{opacity:.55}
+.tile.loading,.big.loading{position:relative;overflow:hidden}
+.tile.loading::after,.big.loading::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--ink) 10%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite}
+.sumtext{white-space:pre-wrap;line-height:1.6;padding:16px;background:var(--sf);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:20px}
+.result{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}
+.result b{font-size:3rem;font-weight:800;line-height:1;background:linear-gradient(160deg,#b896ff,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
+.result span{color:var(--mute);font-weight:600}
+.qbar{height:6px;margin-bottom:12px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.qbar i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width .4s ease}
+
+/* Animationen (abgeschaltet, wenn das Gerät „Bewegung reduzieren“ nutzt) */
+@property --a{syntax:"<number>";inherits:false;initial-value:0}
+@property --b{syntax:"<number>";inherits:false;initial-value:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes viewin{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes enter{from{opacity:0;transform:translateX(40px) rotate(2deg)}}
+@keyframes turn{from{transform:perspective(800px) rotateY(-90deg)}}
+@keyframes good{40%{transform:scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes ringin{from{--a:0;--b:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fall{0%{opacity:1;transform:translate(0,-10vh) rotate(0)}100%{opacity:0;transform:translate(var(--x),100vh) rotate(var(--r))}}
+@keyframes chatin{from{opacity:0;transform:translateY(20px) scale(.96)}}
+@keyframes tabhop{40%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:no-preference){
+  main>div:not([hidden]),#fachHome:not([hidden]),#subjectView:not([hidden]){animation:viewin .35s cubic-bezier(.2,.8,.2,1)}
+  .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0) * 50ms)}
+  .fc.enter{animation:enter .35s cubic-bezier(.2,.8,.2,1)}
+  .fc.turn{animation:turn .35s ease-out}
+  .opt{transition:background .2s,border-color .2s}
+  .opt.ok{animation:good .45s ease}
+  .opt.no{animation:shake .4s ease}
+  .ring{animation:ringin 1.1s cubic-bezier(.2,.8,.2,1) both}
+  .bar i{transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+  #chat:not([hidden]){animation:chatin .3s cubic-bezier(.2,.8,.2,1)}
+  #tabbar button.on svg{animation:tabhop .4s ease}
+  .tile,.kpi.subj,.quick button,.go{transition:transform .15s}
+}
+.confetti{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:0;width:8px;height:12px;border-radius:2px;animation:fall 1.8s cubic-bezier(.3,.6,.5,1) both}
 </style>
 </head>
 <body>
@@ -435,33 +502,42 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
       <button id="addTopic">Anlegen</button>
     </div>
 
-    <div id="helpBox">
-      <select id="scope" aria-label="Wofür soll die Hilfe gelten?"></select>
-      <div class="tiles">
-        <button class="tile" id="bLearn" data-ic="cards" style="--c:#e8a400"><b>Karteikarten</b><small id="bLearnInfo"></small></button>
-        <button class="tile" id="bCards" data-ic="spark" style="--c:#a463e6"><b>Karten erstellen</b><small>mit KI</small></button>
-        <button class="tile" id="bQuiz" data-ic="quiz" style="--c:#5d9fe6"><b>Quiz</b><small>Ankreuzen</small></button>
-        <button class="tile" id="bSum" data-ic="doc" style="--c:#21b37a"><b>Zusammenfassung</b><small>Stichpunkte</small></button>
-        <button class="tile" id="bTest" data-ic="check" style="--c:#e8894a"><b>Test</b><small>mit Note</small></button>
-        <button class="tile" id="bOpen" data-ic="chat" style="--c:#d45cbc"><b>Abfragen</b><small>offene Fragen</small></button>
-      </div>
-      <button class="ghost" id="bWrong" hidden></button>
-      <div class="add">
-        <input id="question" placeholder="Eigene Frage zum Thema" aria-label="Eigene Frage">
-        <button id="bAsk">Fragen</button>
-      </div>
-      <div class="out" id="out" aria-live="polite" hidden></div>
-      <div class="row" id="more" hidden style="margin-top:8px">
-        <button class="ghost" data-more="Erkläre es noch einfacher, mit kurzen Sätzen, wie für jemanden, der das Thema zum ersten Mal hört.">Einfacher erklären</button>
-        <button class="ghost" data-more="Erkläre es anhand eines konkreten Beispiels aus dem Alltag.">Mit Beispiel</button>
-        <button class="ghost" data-more="Gib eine kurze, einprägsame Eselsbrücke oder Merkhilfe dazu.">Als Eselsbrücke</button>
-      </div>
+    <!-- Ein Thema in drei Schritten: Blätter einfügen, lernen, testen (js/thema.js) -->
+    <div id="flow">
+      <ol class="steps" id="steps"></ol>
+      <section class="step" id="st1"></section>
+      <section class="step" id="st2">
+        <h3><span class="num">2</span>Lernen</h3>
+        <p class="hint">Such dir aus, wie du lernen willst.</p>
+        <div class="tiles">
+          <button class="tile" id="bSum" data-ic="doc" style="--c:#21b37a"><b>Zusammenfassung</b><small></small></button>
+          <button class="tile" id="bLearn" data-ic="cards" style="--c:#e8a400"><b>Karteikarten</b><small id="bLearnInfo"></small></button>
+          <button class="tile" id="bQuiz" data-ic="quiz" style="--c:#5d9fe6"><b>Quiz</b><small></small></button>
+          <button class="tile" id="bOpen" data-ic="chat" style="--c:#d45cbc"><b>Abfragen</b><small>offene Fragen</small></button>
+        </div>
+        <button class="ghost" id="bWrong" hidden></button>
+        <div class="add">
+          <input id="question" placeholder="Eigene Frage zum Thema" aria-label="Eigene Frage">
+          <button id="bAsk">Fragen</button>
+        </div>
+        <div class="out" id="out" aria-live="polite" hidden></div>
+        <div class="row" id="more" hidden style="margin-top:8px">
+          <button class="ghost" data-more="Erkläre es noch einfacher, mit kurzen Sätzen, wie für jemanden, der das Thema zum ersten Mal hört.">Einfacher erklären</button>
+          <button class="ghost" data-more="Erkläre es anhand eines konkreten Beispiels aus dem Alltag.">Mit Beispiel</button>
+          <button class="ghost" data-more="Gib eine kurze, einprägsame Eselsbrücke oder Merkhilfe dazu.">Als Eselsbrücke</button>
+        </div>
+      </section>
+      <section class="step" id="st3">
+        <h3><span class="num">3</span>Test</h3>
+        <p class="hint" id="testInfo"></p>
+        <div class="row">
+          <button class="big" id="bTest">Test starten</button>
+          <button class="ghost" id="bTestAll">Ganzes Fach testen</button>
+        </div>
+      </section>
+      <select id="scope" hidden aria-hidden="true"></select>
       <div id="study" hidden></div>
     </div>
-
-    <h2>Material zum Thema</h2>
-    <div id="topics" class="pages" aria-label="Themen, wische nach links oder rechts"></div>
-    <div class="dots" id="dots"></div>
     <div class="row subjopts">
       <button class="ghost" id="subjLeft" aria-label="Fach nach links schieben">◀</button>
       <button class="ghost" id="subjRight" aria-label="Fach nach rechts schieben">▶</button>
@@ -492,6 +568,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 <script src="js/faecher.js"></script>
 <script src="js/ki.js"></script>
 <script src="js/lernen.js"></script>
+<script src="js/thema.js"></script>
 <script src="js/notizen.js"></script>
 <script src="js/kalender.js"></script>
 <script src="js/start.js"></script>

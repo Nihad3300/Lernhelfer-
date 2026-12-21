@@ -5,6 +5,7 @@ let state = { subjects: [] };
 let cur = null;
 let pendingDel = null;
 let topicIdx = 0;
+let calm = false;   // true: neu zeichnen ohne Einflug-Animation
 let isOpen = false; // ist gerade ein Fach geöffnet (statt der Fächer-Übersicht)?
 let topicsOpen = true;
 

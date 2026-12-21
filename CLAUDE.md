@@ -11,10 +11,11 @@ Lern-App für die Schule (Fächer, Themen, Karteikarten, Quiz, Notizen, Kalender
 
 ## Aufbau
 - `www/index.html`: HTML und CSS (Farben als CSS-Variablen in `:root`, dazu ein Dunkelmodus)
-- `www/js/`: klassische Skripte ohne Build-Schritt und ohne Module. Sie teilen globale Variablen, deshalb ist die Reihenfolge in `index.html` wichtig: core → speicher → faecher → ki → lernen → notizen → kalender → start → erinnerungen → app
+- `www/js/`: klassische Skripte ohne Build-Schritt und ohne Module. Sie teilen globale Variablen, deshalb ist die Reihenfolge in `index.html` wichtig: core → speicher → faecher → ki → lernen → thema → notizen → kalender → start → erinnerungen → app
   - `core.js`: Daten (`state`, `save()`, `useData()`), Hilfen (`el()`, `$`, `toast()`, Datum)
   - `speicher.js`: sicheres Speichern mit @capacitor/preferences, Sicherung exportieren und importieren
   - `faecher.js`: Fächer und Themen · `ki.js`: KI-Funktionen und Chat · `lernen.js`: Karteikarten, Fortschritt, Lernplan, Timer
+  - `thema.js`: ein Thema in drei Schritten (Blätter → Lernen → Test), KI erstellt den Lernstoff im Hintergrund
   - `notizen.js`, `kalender.js` · `start.js`: Startseite, Navigation, Suche, Einstellungen · `erinnerungen.js`: Benachrichtigungen
 - Daten liegen im `localStorage` unter `lernhelfer-v1` und zusätzlich in Capacitor Preferences.
 - Die KI nutzt im Moment `window.claude` (funktioniert nur auf claude.ai, nicht in der APK). Geplant ist `callAI()` mit eigenem API-Schlüssel (siehe PLAN.md).

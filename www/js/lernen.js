@@ -46,14 +46,15 @@ function startReview(items, title, onDone) {
   function draw() {
     box.replaceChildren();
     if (!queue.length) {
-      box.append(el("h3", {}, "Geschafft!"),
+      if (queue.length === 0 && known) confetti();
+      box.append(el("h3", { class: "pop" }, "Geschafft! 🎉"),
         el("p", {}, known + " auf Anhieb gewusst" + (missed.size ? ", " + plural(missed.size, "Karte kommt", "Karten kommen") + " morgen wieder." : ".")),
         el("button", { onclick: onDone || closeLearn }, "Fertig"));
       return;
     }
     const { c, t, s } = queue[0];
     box.append(el("p", { class: "hint" }, s.name + " · " + t.name + " · noch " + queue.length));
-    box.append(el("button", { class: "fc" + (flip ? " back" : ""), style: "--tab:" + tabColor(s), onclick: () => { flip = !flip; draw(); } },
+    box.append(el("button", { class: "fc" + (flip ? " back turn" : " enter"), style: "--tab:" + tabColor(s), onclick: () => { flip = !flip; draw(); } },
       el("small", {}, flip ? "Antwort" : "Frage, tippen zum Umdrehen"), flip ? c.a : c.q));
     if (flip) box.append(el("div", { class: "row nav" },
       el("button", { class: "ghost warn", onclick: () => {
@@ -272,7 +273,8 @@ function ico(n, size) {
 function renderDash() {
   const cards = allCards().map(x => x.c), nt = state.subjects.reduce((a, s) => a + s.topics.length, 0), st = streak();
   // Ordner-Karten: zwei Farben pro Karte für den Verlauf
-  const kpi = (icon, c1, c2, label, value) => el("div", { class: "kpi", style: "--c1:" + c1 + ";--c2:" + c2 },
+  let n = 0;
+  const kpi = (icon, c1, c2, label, value) => el("div", { class: "kpi" + (calm ? "" : " pop"), style: "--i:" + (n++ + state.subjects.length + 1) + ";--c1:" + c1 + ";--c2:" + c2 },
     el("span", { class: "ic" }, ico(icon, 18)), el("small", {}, label), el("b", {}, value));
   const min = Object.values(state.focus).reduce((a, m) => a + m, 0);
   $("#dash").replaceChildren(
