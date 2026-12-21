@@ -13,10 +13,10 @@
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:800;font-stretch:100%;font-display:swap;src:url(fonts/bricolage-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* Farben: hell, und dunkel wenn das Gerät auf Dunkelmodus steht */
-:root{--bg:#f3f6ff;--sf:#fff;--sf2:#eaf0ff;--ink:#0f1b4d;--mute:#56648f;--line:#d3dbf5;--ac:#2f4bff;--acink:#fff;--hl:#ffd23f;--hlink:#0f1b4d;--err:#e5484d;--ok:#12a36f;--edge:#0f1b4d;color-scheme:light;
+:root{--bg:#f4f4f7;--sf:#fff;--sf2:#ececf2;--ink:#111118;--mute:#6b6b78;--line:#e2e2ea;--ac:#7c5cff;--acink:#fff;--hl:#ffc35c;--hlink:#1d1405;--err:#e5484d;--ok:#21b37a;--edge:#e2e2ea;color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1129;--sf:#151d45;--sf2:#0f1636;--ink:#f2f5ff;--mute:#9aa7d6;--line:#2b3668;--ac:#7b8fff;--acink:#0b1129;--err:#ff7b80;--ok:#3ddc9e;--edge:#000;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1129;--sf:#151d45;--sf2:#0f1636;--ink:#f2f5ff;--mute:#9aa7d6;--line:#2b3668;--ac:#7b8fff;--acink:#0b1129;--err:#ff7b80;--ok:#3ddc9e;--edge:#000;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--sf:#141418;--sf2:#202027;--ink:#f5f5f7;--mute:#8e8e9a;--line:#2a2a33;--ac:#a18cff;--acink:#0b0b10;--err:#ff7b80;--ok:#3ddc9e;--edge:#2a2a33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--sf:#141418;--sf2:#202027;--ink:#f5f5f7;--mute:#8e8e9a;--line:#2a2a33;--ac:#a18cff;--acink:#0b0b10;--err:#ff7b80;--ok:#3ddc9e;--edge:#2a2a33;color-scheme:dark}
 
 /* Grundlagen */
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -140,6 +140,41 @@ button:disabled{opacity:.5;cursor:default}
 .chatting .askbar{display:none}
 @media (prefers-reduced-motion:reduce){.mascot,.spark{animation:none}}
 
+.pill.gear{padding:5px 8px;color:var(--ink);background:var(--sf)}
+.pill.gear:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+
+/* Fächer-Übersicht: Statistik, Kreisdiagramm, Tagesübersicht */
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.kpi{display:flex;align-items:center;gap:10px;padding:12px;background:var(--sf);border:2px solid var(--line);border-radius:16px}
+.kpi .ic{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.kpi b{display:block;font-size:1.5rem;line-height:1.1;font-weight:800}
+.kpi small{color:var(--mute);font-size:.85rem}
+.panel{margin-top:10px;padding:14px;background:var(--sf);border:2px solid var(--line);border-radius:16px}
+.panel h3{margin:0 0 10px;font-size:1rem;font-weight:800}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:520px){.duo{grid-template-columns:1fr}}
+.pw{display:flex;align-items:center;gap:14px}
+.ring{flex:0 0 auto;width:104px;height:104px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--ok) 0 calc(var(--a) * 1%),var(--hl) 0 calc(var(--b) * 1%),var(--line) 0)}
+.ring span{width:74px;height:74px;display:grid;place-items:center;border-radius:50%;background:var(--sf);font-weight:800;font-size:1.3rem}
+.leg{list-style:none;margin:0;padding:0;font-size:.9rem}
+.leg li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.leg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.leg b{margin-left:auto;padding-left:8px}
+.drow{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.drow .ic{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.drow div{flex:1;min-width:0;font-size:.92rem}
+.drow small{display:block;color:var(--mute)}
+.bar{height:8px;margin-top:4px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--ac))}
+
+/* Lernzeit */
+.timer.big strong{font-size:3.2rem}
+.week{display:flex;align-items:flex-end;gap:8px;height:130px}
+.week div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:.8rem;color:var(--mute)}
+.week i{width:100%;min-height:4px;border-radius:6px 6px 2px 2px;background:var(--ac)}
+.week .td i{background:var(--hl)}
+.week b{color:var(--ink);font-size:.75rem}
+
 /* Notizen */
 .note{background:var(--sf);border:2px solid var(--line);border-left:8px solid var(--hl);border-radius:16px;padding:12px;margin-top:10px}
 .note input{font-weight:800;font-size:1.05rem;margin-bottom:8px}
@@ -209,6 +244,64 @@ button:disabled{opacity:.5;cursor:default}
 .switch{display:flex;align-items:center;gap:10px;font-weight:600}
 .switch input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--ac)}
 .tag{font-weight:700}
+
+/* ===== Neues Design: dunkel, weich abgerundet, bunte Ordner-Karten =====
+   Diese Regeln stehen absichtlich am Ende und überschreiben die älteren oben. */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1{display:block;background:none;margin:0 0 4px;padding:0;font-size:2rem;font-weight:700;letter-spacing:-.02em}
+h2{font-weight:700;font-size:1.15rem}
+button{border-radius:14px;box-shadow:none;font-weight:600}
+button:active{transform:scale(.97);box-shadow:none}
+button.ghost{background:var(--sf2);border:1px solid transparent;box-shadow:none}
+button.warn{border-color:var(--err)}
+input,textarea,select{background:var(--sf2);border:1px solid transparent;border-radius:14px}
+input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.trust,.stat{border:1px solid var(--line)}
+/* Karten und Kästen */
+.sc,.note,.crd,.ev,.out,#study,.timer,.panel,.srow,.sres,.opt,.pages{border:1px solid var(--line);border-radius:20px;box-shadow:none}
+.sc{border-top:4px solid var(--tab,var(--ac))}
+.note,.out,#study{border-left:4px solid var(--hl)}
+.crd,.ev,.timer{border-left:4px solid var(--tab,var(--ac))}
+.timer.brk{border-left-color:var(--ok)}
+.pages{border-top:4px solid var(--tab,var(--ac));border-radius:6px 20px 20px 20px}
+.opt{box-shadow:none}
+.chip{border:1px solid var(--line);border-top:4px solid var(--tab);border-radius:14px 14px 0 0}
+.chip.on{color:#111}
+.fc{border:0;border-radius:24px;background:linear-gradient(160deg,#ffd27a,#f6a94a);color:#241604;box-shadow:0 12px 30px -10px #f6a94a}
+.fc.back{background:var(--sf);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.day{border:1px solid var(--line)}
+.day.sel{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.dot.on{background:var(--ac)}
+/* Untere Leiste, Chat, Hinweise */
+#tabbar{border-top:1px solid var(--line);background:color-mix(in srgb,var(--sf) 82%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#tabbar button.on{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+#chat{border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px -12px rgba(0,0,0,.55)}
+#chat header{background:var(--sf2);color:var(--ink);border-bottom:1px solid var(--line)}
+#chat header button{color:var(--ink)}
+#undo{border-radius:16px}
+/* Startbildschirm */
+.pill{border:0;border-radius:99px;box-shadow:none;padding:6px 14px}
+.pill.fire{background:linear-gradient(160deg,#f8b76f,#ea8445);box-shadow:0 6px 18px -6px #ea8445}
+.pill.bolt{background:var(--sf2)}
+.pill.gear{width:42px;height:42px;padding:0;justify-content:center;background:var(--sf2)}
+.pill.gear:active{transform:scale(.95);box-shadow:none}
+.bubble{border:1px solid var(--line);border-radius:24px;box-shadow:none}
+.bubble h1{font-weight:700}
+.go{border:0;border-radius:16px;background:linear-gradient(160deg,#b896ff,#7c5cff);color:#fff;box-shadow:0 10px 28px -8px #7c5cff}
+.quick button{border:1px solid var(--line);border-radius:99px;box-shadow:none}
+.quick button i{border-radius:3px}
+.askbar{border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 10px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.askbar button{border-radius:99px;box-shadow:none;padding:9px 14px}
+/* Fächer: Ordner-Karten mit Leuchten */
+.dash{gap:12px;margin:0}
+.kpi{position:relative;display:block;min-height:124px;padding:46px 14px 14px;border:0;border-radius:20px;overflow:hidden;color:#fff;background:var(--c2);box-shadow:0 10px 26px -10px var(--c2)}
+.kpi::before{content:"";position:absolute;top:8px;left:12px;right:12px;height:44px;border-radius:12px;background:rgba(255,255,255,.6)}
+.kpi::after{content:"";position:absolute;inset:26px 0 0;border-radius:16px 16px 20px 20px;background:linear-gradient(165deg,var(--c1),var(--c2));clip-path:polygon(0 0,40% 0,52% 20px,100% 20px,100% 100%,0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.kpi>*{position:relative;z-index:1}
+.kpi .ic{width:34px;height:34px;margin-bottom:8px;border-radius:10px;color:var(--c2);background:rgba(255,255,255,.92)}
+.kpi small{display:block;color:rgba(255,255,255,.92);font-size:.85rem}
+.kpi b{display:block;font-size:1.45rem;font-weight:600;line-height:1.2}
+.ring span{font-weight:700}
 </style>
 </head>
 <body>
@@ -217,7 +310,7 @@ button:disabled{opacity:.5;cursor:default}
   <section class="hero" aria-label="Start">
     <div class="topline">
       <span class="pill fire" id="pStreak" title="Tage in Folge gelernt"></span>
-      <span class="pill bolt" id="pDue" title="Fällige Karteikarten"></span>
+      <span class="row" style="flex-wrap:nowrap"><span class="pill bolt" id="pDue" title="Fällige Karteikarten"></span><button class="pill gear" id="gear" aria-label="Einstellungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
     </div>
     <div class="buddy">
       <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
@@ -234,32 +327,32 @@ button:disabled{opacity:.5;cursor:default}
     <input id="askIn" placeholder="Frag den Lernhelfer …" aria-label="Frage an die KI" maxlength="500" autocomplete="off">
     <button aria-label="Frage senden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
-  <h2 style="margin-top:8px">Überblick</h2>
-  <div class="stats" id="stats"></div>
   <input id="search" type="search" placeholder="Suchen …" aria-label="Suchen" maxlength="60">
   <div id="searchRes"></div>
   <div id="homeMain">
   <h2>Heute lernen</h2>
   <div class="cards" id="today"></div>
-  <h2>Lernzeit</h2>
-  <div class="timer" id="timer">
+  </div>
+</div>
+
+<div id="v-time" hidden>
+  <h1>Lernzeit</h1>
+  <p class="sub">25 Minuten konzentriert lernen, dann 5 Minuten Pause.</p>
+  <div class="timer big" id="timer">
     <div><strong id="tmClock" aria-live="off">25:00</strong><small id="tmLabel">Lernen</small></div>
     <div class="row"><button id="tmStart">Start</button><button class="ghost" id="tmReset">Zurücksetzen</button></div>
     <small id="tmToday" style="flex-basis:100%"></small>
   </div>
-  <h2>Nächste Termine</h2>
-  <div class="cards" id="homeEvents"></div>
-  <h2>Deine Fächer</h2>
-  <div class="cards" id="homeSubjects"></div>
-  <h2>Zuletzt notiert</h2>
-  <div class="cards" id="homeNotes"></div>
-  <div class="row" style="margin-top:18px">
-    <button id="hNote">Neue Notiz</button>
-  </div>
-  <h2>Einstellungen</h2>
+  <div class="panel"><h3>Tagesziel</h3><div id="goalBox"></div></div>
+  <div class="panel"><h3>Diese Woche</h3><div class="week" id="week"></div></div>
+</div>
+
+<div id="v-set" hidden>
+  <button class="ghost back" id="setBack">‹ Zurück</button>
+  <h1>Einstellungen</h1>
+  <p class="sub">Design, Tagesziel, Erinnerungen und Sicherung.</p>
   <div class="set" id="settings"></div>
   <p class="trust" style="margin-top:18px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>Alles bleibt auf diesem Gerät gespeichert</p>
-  </div>
 </div>
 
 <div id="v-learn" hidden>
@@ -300,8 +393,12 @@ button:disabled{opacity:.5;cursor:default}
 
 <div id="v-fach" hidden>
   <h1>Fächer</h1>
-  <p class="sub">Lege Fächer an, füge deine Arbeitsblätter ein und lass dir daraus Karteikarten, Quiz und Tests machen.</p>
-  <p class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg>Fächer und Themen bleiben auf diesem Gerät gespeichert</p>
+  <div class="panel"><h3>Aktivität</h3><div class="dash" id="dash"></div></div>
+  <div class="panel duo">
+    <div><h3>Lernfortschritt</h3><div class="pw" id="ringBox"></div></div>
+    <div><h3>Heute</h3><div id="dayBox"></div></div>
+  </div>
+  <h2>Deine Fächer</h2>
 
   <div class="add" id="subjectAdd" hidden>
     <input id="newSubject" placeholder="Neues Fach, z. B. Biologie" maxlength="40" aria-label="Neues Fach">
@@ -357,6 +454,7 @@ button:disabled{opacity:.5;cursor:default}
 <nav id="tabbar" aria-label="Hauptmenü">
   <button data-t="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Start</button>
   <button data-t="fach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Fächer</button>
+  <button data-t="time"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Lernzeit</button>
   <button data-t="notes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>Notizen</button>
   <button data-t="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
 </nav>

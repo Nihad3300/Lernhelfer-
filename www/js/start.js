@@ -6,7 +6,9 @@ function go(t) {
   $("#v-notes").hidden = t !== "notes";
   $("#v-cal").hidden = t !== "cal";
   $("#v-learn").hidden = t !== "learn";
-  if (t !== "learn") {
+  $("#v-time").hidden = t !== "time";
+  $("#v-set").hidden = t !== "set";
+  if (t !== "learn" && t !== "set") {
     lastTab = t;
     document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   }
@@ -14,6 +16,8 @@ function go(t) {
   if (t === "fach") render();
   if (t === "notes") renderNotes();
   if (t === "cal") renderCal();
+  if (t === "time") renderTime();
+  if (t === "set") renderSettings();
   window.scrollTo(0, 0);
 }
 function greet() { const h = new Date().getHours(); return h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend"; }
@@ -26,17 +30,8 @@ function openSubject(id, topic) {
 function renderHome() {
   $("#hello").textContent = greet() + "!";
   renderHero();
-  const nt = state.subjects.reduce((a, s) => a + s.topics.length, 0);
-  const cards = allCards(), st = streak();
-  $("#stats").replaceChildren(
-    el("span", { class: "stat" }, plural(state.subjects.length, "Fach", "Fächer")),
-    el("span", { class: "stat" }, plural(nt, "Thema", "Themen")),
-    el("span", { class: "stat" }, plural(cards.length, "Karte", "Karten")),
-    el("span", { class: "stat" }, plural(state.notes.length, "Notiz", "Notizen")));
-  if (st) $("#stats").prepend(el("span", { class: "stat", style: "background:var(--hl);color:var(--hlink);border-color:var(--hl)" }, st === 1 ? "1 Tag gelernt" : st + " Tage in Folge gelernt"));
-
   // Heute lernen: fällige Karten und Lernplan
-  const td = $("#today"); td.replaceChildren();
+  const cards = allCards(), td = $("#today"); td.replaceChildren();
   const due = cards.filter(x => isDue(x.c));
   if (due.length) td.append(el("button", { class: "sc", style: "--tab:var(--hl)", onclick: () => startReview(due, "Wiederholen") },
     due.length + (due.length === 1 ? " Karteikarte fällig" : " Karteikarten fällig"), el("small", {}, "Jetzt wiederholen")));
@@ -46,24 +41,10 @@ function renderHome() {
   if (!td.children.length) td.append(el("div", { class: "empty" }, cards.length
     ? "Für heute ist alles erledigt. Stark!"
     : "Lege bei einem Thema Karteikarten an. Fällige Karten und dein Lernplan erscheinen dann hier."));
-  drawTimer();
-  renderSettings();
-  const he = $("#homeEvents"); he.replaceChildren();
-  const up = upcoming();
-  if (!up.length) he.append(el("div", { class: "empty" }, "Keine Termine in Sicht. Trage im Reiter „Kalender“ einen ein."));
-  up.forEach(e => he.append(el("button", { class: "sc", style: "--tab:var(--ac)", onclick: () => showEvent(e) }, e.title, el("small", {}, shortDate(e.date) + (e.time ? ", " + e.time + " Uhr" : "")))));
-  const c = $("#homeSubjects"); c.replaceChildren();
-  if (!state.subjects.length) c.append(el("div", { class: "empty" }, "Noch kein Fach. Lege im Reiter „Fächer“ dein erstes an."));
-  state.subjects.forEach(s => {
-    const d = s.topics.reduce((a, t) => a + t.cards.filter(isDue).length, 0);
-    c.append(el("button", { class: "sc", style: "--tab:" + tabColor(s), onclick: () => openSubject(s.id) }, s.name, el("small", {}, plural(s.topics.length, "Thema", "Themen") + (d ? " · " + d + " fällig" : ""))));
-  });
-  const n = $("#homeNotes"); n.replaceChildren();
-  if (!state.notes.length) n.append(el("div", { class: "empty" }, "Noch keine Notiz."));
-  sortedNotes().slice(0, 2).forEach(x => n.append(el("button", { class: "sc", style: "--tab:var(--hl)", onclick: () => { noteFilter = null; editingId = x.id; go("notes"); renderNotes(x.id); } }, (x.starred ? "★ " : "") + noteLine(x), el("small", {}, notePreview(x) || " "))));
 }
 
-$("#hNote").addEventListener("click", () => { noteFilter = null; newNote(); });
+$("#gear").addEventListener("click", () => go("set"));
+$("#setBack").addEventListener("click", () => go(lastTab));
 
 // ---------- Startbildschirm: Maskottchen, Schnellwahl, Frage an die KI ----------
 // Kleine Pixelbilder: jede Zeile ist eine Pixelreihe, jeder Buchstabe eine Farbe, "." ist leer.
@@ -113,7 +94,7 @@ $("#heroGo").addEventListener("click", () => {
  ["Quiz", "#ff8a7a", () => go("fach")],
  ["Notiz", "var(--ok)", () => { noteFilter = null; newNote(); }],
  ["Kalender", "var(--ac)", () => go("cal")],
- ["Lernzeit", "#ff7a45", () => $("#timer").scrollIntoView({ behavior: "smooth", block: "center" })]
+ ["Lernzeit", "#ff7a45", () => go("time")]
 ].forEach(([t, c, f]) => $("#quick").append(el("button", { type: "button", style: "--c:" + c, onclick: f }, el("i"), t)));
 $("#askbar").addEventListener("submit", e => {
   e.preventDefault();
@@ -161,6 +142,11 @@ function renderSettings() {
   sel.value = state.settings.theme;
   sel.addEventListener("change", () => { state.settings.theme = sel.value; applyTheme(); save(); });
   box.append(sel);
+  const goal = el("select", { "aria-label": "Tagesziel" });
+  [10, 25, 50, 75, 100].forEach(m => goal.append(el("option", { value: m }, "Tagesziel: " + m + " Minuten lernen")));
+  goal.value = state.settings.goal || 25;
+  goal.addEventListener("change", () => { state.settings.goal = +goal.value; save(); });
+  box.append(goal);
   if (notifier()) {
     const cb = el("input", { type: "checkbox" });
     cb.checked = !!state.settings.remind;

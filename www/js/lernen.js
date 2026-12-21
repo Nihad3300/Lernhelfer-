@@ -21,6 +21,7 @@ function grade(c, ok) {
   c.lvl = ok ? Math.min(c.lvl + 1, INTERVALS.length - 1) : 0;
   c.rev = (c.rev || 0) + 1;
   c.due = addDays(todayIso(), ok ? INTERVALS[c.lvl] : 1);
+  const t = todayIso(); state.reviews[t] = (state.reviews[t] || 0) + 1;
   logActivity(); save();
 }
 // Karten in ein Fach übernehmen. Jede Karte landet beim passenden Thema, Doppelte werden übersprungen.
@@ -221,7 +222,77 @@ function tmCheck() {
   try { if (navigator.vibrate) navigator.vibrate(300); } catch (e) {}
   drawTimer();
   if (!$("#v-home").hidden) renderHome();
+  if (!$("#v-time").hidden) renderTime();
 }
 function tmReset() { clearInterval(tmTick); tm = { phase: "focus", left: FOCUS_MIN * 60000, endAt: null }; cancelTimerNote(); drawTimer(); }
 $("#tmStart").addEventListener("click", tmStartStop);
 $("#tmReset").addEventListener("click", tmReset);
+
+// ---------- Lernzeit-Seite: Tagesziel und Woche ----------
+function goalBar(min) {
+  const g = state.settings.goal || 25, p = Math.min(100, Math.round(min / g * 100));
+  return el("div", {}, el("strong", {}, min + " von " + g + " Minuten"), p >= 100 ? " · Ziel geschafft!" : "",
+    el("div", { class: "bar", style: "--c:" + (p >= 100 ? "var(--ok)" : "var(--ac)") }, el("i", { style: "width:" + p + "%" })));
+}
+function renderTime() {
+  drawTimer();
+  $("#goalBox").replaceChildren(goalBar(state.focus[todayIso()] || 0));
+  const days = [], wd = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  for (let i = 6; i >= 0; i--) days.push(addDays(todayIso(), -i));
+  const max = Math.max(state.settings.goal || 25, ...days.map(d => state.focus[d] || 0));
+  $("#week").replaceChildren(...days.map((d, i) => {
+    const m = state.focus[d] || 0;
+    return el("div", { class: i === 6 ? "td" : "" }, el("b", {}, m ? String(m) : ""), el("i", { style: "height:" + Math.round(m / max * 100) + "%" }), wd[fromIso(d).getDay()]);
+  }));
+}
+
+// ---------- Fächer-Übersicht: Statistik, Kreisdiagramm, Tagesübersicht ----------
+const ICONS = {
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  cards: '<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+};
+function ico(n, size) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", size || 22); s.setAttribute("height", size || 22);
+  s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.2");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICONS[n];
+  return s;
+}
+function renderDash() {
+  const cards = allCards().map(x => x.c), nt = state.subjects.reduce((a, s) => a + s.topics.length, 0), st = streak();
+  // Ordner-Karten: zwei Farben pro Karte für den Verlauf
+  const kpi = (icon, c1, c2, label, value) => el("div", { class: "kpi", style: "--c1:" + c1 + ";--c2:" + c2 },
+    el("span", { class: "ic" }, ico(icon, 18)), el("small", {}, label), el("b", {}, value));
+  const min = Object.values(state.focus).reduce((a, m) => a + m, 0);
+  $("#dash").replaceChildren(
+    kpi("clock", "#d3a2f7", "#a463e6", "Lernzeit", min >= 60 ? Math.floor(min / 60) + " h " + (min % 60) + " min" : min + " min"),
+    kpi("flame", "#f9c58b", "#e8894a", "Lernserie", plural(st, "Tag", "Tage")),
+    kpi("book", "#a5d0f7", "#5d9fe6", "Themen", plural(nt, "Thema", "Themen")),
+    kpi("cards", "#f5a8e2", "#d45cbc", "Karteikarten", plural(cards.length, "Karte", "Karten")));
+
+  // Kreisdiagramm: sichere Karten, Karten in Arbeit, neue Karten
+  const sure = cards.filter(c => c.lvl >= SURE_LVL).length;
+  const work = cards.filter(c => c.lvl < SURE_LVL && (c.rev || c.lvl > 0)).length;
+  const neu = cards.length - sure - work;
+  const pc = n => cards.length ? n / cards.length * 100 : 0;
+  const leg = (c, t, n) => el("li", { style: "--c:" + c }, el("i"), t, el("b", {}, String(n)));
+  $("#ringBox").replaceChildren(
+    el("div", { class: "ring", role: "img", "aria-label": Math.round(pc(sure)) + " Prozent der Karten sicher", style: "--a:" + pc(sure) + ";--b:" + (pc(sure) + pc(work)) },
+      el("span", {}, Math.round(pc(sure)) + " %")),
+    el("ul", { class: "leg" }, leg("var(--ok)", "Sicher", sure), leg("var(--hl)", "Am Lernen", work), leg("var(--line)", "Neu", neu)));
+
+  // Tagesübersicht: Lernziel, fällige Karten, heute wiederholt, nächster Termin
+  const t = todayIso(), due = cards.filter(isDue).length, next = upcoming()[0];
+  const row = (icon, c, ...kids) => el("div", { class: "drow", style: "--c:" + c }, el("span", { class: "ic" }, ico(icon, 18)), el("div", {}, ...kids));
+  $("#dayBox").replaceChildren(
+    row("clock", "var(--ac)", el("small", {}, "Lernziel"), goalBar(state.focus[t] || 0)),
+    row("bolt", "#e8a400", due ? due + (due === 1 ? " Karte fällig" : " Karten fällig") : "Keine Karte fällig", el("small", {}, (state.reviews[t] || 0) + " heute wiederholt")),
+    row("flag", "#ff6a3d", next ? next.title : "Kein Termin geplant", el("small", {}, next ? shortDate(next.date) + (daysUntil(next.date) > 0 ? ", in " + plural(daysUntil(next.date), "Tag", "Tagen") : ", heute") : "Trag Arbeiten im Kalender ein")));
+}

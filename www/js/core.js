@@ -54,7 +54,8 @@ function useData(d) {
   if (!Array.isArray(state.events)) state.events = [];
   if (!Array.isArray(state.days)) state.days = [];   // Tage, an denen gelernt wurde (für die Lernserie)
   if (!state.focus || typeof state.focus !== "object") state.focus = {}; // Lernminuten pro Tag
-  state.settings = Object.assign({ theme: "auto", remind: false }, state.settings);
+  if (!state.reviews || typeof state.reviews !== "object") state.reviews = {}; // wiederholte Karten pro Tag
+  state.settings = Object.assign({ theme: "auto", remind: false, goal: 25 }, state.settings);
   cur = state.subjects[0] ? state.subjects[0].id : null;
   topicIdx = 0;
 }

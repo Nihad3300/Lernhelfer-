@@ -1,6 +1,7 @@
 // Fächer und Themen: Reiter, Heftseiten, Sortieren
 
 function render() {
+  renderDash();
   const box = $("#subjects");
   box.replaceChildren();
   box.append(el("button", { class: "chip plus", "aria-label": "Neues Fach anlegen", onclick: () => { const a = $("#subjectAdd"); a.hidden = !a.hidden; if (!a.hidden) $("#newSubject").focus(); } }, "+"));
