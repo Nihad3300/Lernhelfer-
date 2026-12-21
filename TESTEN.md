@@ -8,12 +8,16 @@ Die App-Oberfläche steht in `www/index.html`. Capacitor packt sie in eine Andro
 
 Bei jeder Änderung an der App baut GitHub automatisch eine neue Testversion.
 
-1. Auf GitHub das Repository öffnen und oben auf **Actions** tippen.
-2. Den neuesten Lauf von **„Android-Test-App bauen“** mit grünem Haken öffnen.
-3. Unten bei **Artifacts** auf **Lernhelfer-Android-Test** tippen. Es wird eine ZIP-Datei heruntergeladen.
-4. Die ZIP-Datei entpacken. Darin liegt `app-debug.apk`.
-5. Die Datei auf dem Android-Handy öffnen. Beim ersten Mal fragt Android, ob der Browser oder Dateimanager Apps installieren darf: **Zulassen**.
-6. **Installieren** tippen, fertig.
+**Am einfachsten, direkt auf dem Handy:**
+
+1. Diesen Link im Handy-Browser öffnen: https://github.com/Nihad3300/Lernhelfer-/releases/tag/test-apk
+2. Unten bei **Assets** auf **Lernhelfer.apk** tippen. Die Datei wird direkt heruntergeladen, ohne ZIP.
+3. Die heruntergeladene Datei öffnen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf: **Zulassen**.
+4. **Installieren** tippen, fertig.
+
+Der Link bleibt immer gleich und zeigt nach jedem Bau die neueste Version.
+
+**Alternative über Actions** (braucht eine Anmeldung bei GitHub): Actions → neuester Lauf von „Android-Test-App bauen“ → unten bei **Artifacts** „Lernhelfer-Android-Test“ herunterladen, ZIP entpacken, `app-debug.apk` öffnen.
 
 **„App nicht installiert“?**
 - Die ZIP-Datei muss erst entpackt werden. Öffne die Datei `app-debug.apk`, nicht die ZIP.
